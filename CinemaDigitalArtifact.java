@@ -1,5 +1,6 @@
 //import packages
 import java.util.Scanner; /* import scanner to read user input */
+
 import java.util.ArrayList; /* import array list to store movie objects */
 
 public class CinemaDigitalArtifact {
@@ -9,6 +10,7 @@ public class CinemaDigitalArtifact {
     //array lists
     static ArrayList<Movie> movieInventory = new ArrayList<Movie>(); /* array list must be static to be accessed by all methods */
     static ArrayList<Booking> bookingInventory = new ArrayList<Booking>(); /* array list must be static to be accessed by all methods */
+    static ArrayList<Screening> screeningInventory = new ArrayList<Screening>(); /* array list must be static to be accessed by all methods */
 
     //main method to run the cinema digital artifact program
     public static void main(String[] args) {
@@ -24,6 +26,72 @@ public class CinemaDigitalArtifact {
         movieInventory.add(movie3);
         movieInventory.add(movie4);
         movieInventory.add(movie5);
+
+        //create screening objects for each movie1
+        Screening m1Screening1 = new Screening(movie1, "13/12/2026", "18:00", new String[]{"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"});
+        Screening m1Screening2 = new Screening(movie1, "17/12/2026", "20:00", new String[]{"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"});
+        Screening m1Screening3 = new Screening(movie1, "02/01/2027", "18:00", new String[]{"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"});
+        Screening m1Screening4 = new Screening(movie1, "05/01/2027", "20:00", new String[]{"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"});
+        Screening m1Screening5 = new Screening(movie1, "14/02/2027", "18:00", new String[]{"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"});
+        //add screening objects to the array list
+        screeningInventory.add(m1Screening1);
+        screeningInventory.add(m1Screening2);
+        screeningInventory.add(m1Screening3);
+        screeningInventory.add(m1Screening4);
+        screeningInventory.add(m1Screening5);
+
+        //create screening objects for each movie2
+        Screening m2screening1 = new Screening(movie2, "13/12/2026", "18:00", new String[]{"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"});
+        Screening m2screening2 = new Screening(movie2, "17/12/2026", "20:00", new String[]{"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"});
+        Screening m2screening3 = new Screening(movie2, "02/01/2027", "18:00", new String[]{"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"});
+        Screening m2screening4 = new Screening(movie2, "05/01/2027", "20:00", new String[]{"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"});
+        Screening m2screening5 = new Screening(movie2, "14/02/2027", "18:00", new String[]{"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"});
+        //add screening objects to the array list
+        screeningInventory.add(m2screening1);
+        screeningInventory.add(m2screening2);
+        screeningInventory.add(m2screening3);
+        screeningInventory.add(m2screening4);
+        screeningInventory.add(m2screening5);
+
+       //create screening objects for each movie3
+        Screening m3screening1 = new Screening(movie3, "13/12/2026", "18:00", new String[]{"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"});
+        Screening m3screening2 = new Screening(movie3, "17/12/2026", "20:00", new String[]{"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"});
+        Screening m3screening3 = new Screening(movie3, "02/01/2027", "18:00", new String[]{"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"});
+        Screening m3screening4 = new Screening(movie3, "05/01/2027", "20:00", new String[]{"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"});
+        Screening m3screening5 = new Screening(movie3, "14/02/2027", "18:00", new String[]{"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"});
+        //add screening objects to the array list
+        screeningInventory.add(m3screening1);
+        screeningInventory.add(m3screening2);
+        screeningInventory.add(m3screening3);
+        screeningInventory.add(m3screening4);
+        screeningInventory.add(m3screening5);
+
+        //create screening objects for each movie4
+        Screening m4screening1 = new Screening(movie4, "13/12/2026", "18:00", new String[]{"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"});
+        Screening m4screening2 = new Screening(movie4, "17/12/2026", "20:00", new String[]{"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"});
+        Screening m4screening3 = new Screening(movie4, "02/01/2027", "18:00", new String[]{"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"});
+        Screening m4screening4 = new Screening(movie4, "05/01/2027", "20:00", new String[]{"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"});
+        Screening m4screening5 = new Screening(movie4, "14/02/2027", "18:00", new String[]{"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"});
+        //add screening objects to the array list
+        screeningInventory.add(m4screening1);
+        screeningInventory.add(m4screening2);
+        screeningInventory.add(m4screening3);
+        screeningInventory.add(m4screening4);
+        screeningInventory.add(m4screening5);
+
+        //create screening objects for each movie5
+        Screening m5screening1 = new Screening(movie5, "13/12/2026", "18:00", new String[]{"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"});
+        Screening m5screening2 = new Screening(movie5, "17/12/2026", "20:00", new String[]{"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"});
+        Screening m5screening3 = new Screening(movie5, "02/01/2027", "18:00", new String[]{"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"});
+        Screening m5screening4 = new Screening(movie5, "05/01/2027", "20:00", new String[]{"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"});
+        Screening m5screening5 = new Screening(movie5, "14/02/2027", "18:00", new String[]{"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"});
+        //add screening objects to the array list
+        screeningInventory.add(m5screening1);
+        screeningInventory.add(m5screening2);
+        screeningInventory.add(m5screening3);
+        screeningInventory.add(m5screening4);
+        screeningInventory.add(m5screening5);
+
 
         //call the cinemaMenu method to display the menu and handle user input
         cinemaMenu();
@@ -137,12 +205,11 @@ public class CinemaDigitalArtifact {
             String customerName = getCustomerName();
             Movie selectedMovie = getMovie();
             int numberOfTickets = getNumberOfTickets();
-            String bookingDate = getBookingDate();
-            String bookingTime = getBookingTime();
+            Screening selectedScreening = getScreening(selectedMovie);
             String[] seatNumbers = getSeatNumbers();
 
             //add booking to booking inventory
-            Booking booking = new Booking(customerName, selectedMovie, numberOfTickets, bookingDate, bookingTime, seatNumbers);
+            Booking booking = new Booking(customerName, selectedMovie, numberOfTickets, selectedScreening, seatNumbers);
             bookingInventory.add(booking);
 
             //display booking information
@@ -161,41 +228,44 @@ public class CinemaDigitalArtifact {
 
     //users movie
     public static Movie getMovie() {
-        System.out.println("Please select a movie from the list by entering the corresponding number");
-        System.out.println("Or type '0' to view avaiable movies: ");
+        System.out.println("Here is a reminder of the available movies:");
+        for (int i = 0; i < movieInventory.size(); i++) {
+            System.out.println((i + 1) + ". " + movieInventory.get(i).displayMovieInfo()); /* display movie information using the displayMovieInfo method from the Movie class */
+        }
+        
+        System.out.println("Please select a movie from the list by entering the corresponding number (1-" + movieInventory.size() + "): ");
         int movieChoice = scanner.nextInt(); /* read user input for movie choice */
 
-        if (movieChoice == 0) {
-            System.out.println("Here are the available movies:");
-            for (int i = 0; i < movieInventory.size(); i++) {
-                System.out.println((i + 1) + ". " + movieInventory.get(i).displayMovieInfo()); /* display movie information using the displayMovieInfo method from the Movie class */
-            }
-        }
-        return movieInventory.get(movieChoice - 1); /* return movie object from array list */
+        return movieInventory.get(movieChoice -1); /* return selected movie object from the movie inventory array list */
     }
 
     //users number of tickets
     public static int getNumberOfTickets() {
         System.out.println("Please enter the number of tickets you would like to book: ");
         int numberOfTickets = scanner.nextInt(); /* read user input for number of tickets */
-        scanner.nextLine(); /* clear the input buffer */
         return numberOfTickets; /* return number of tickets */
     }
 
-    //users booking date
-    public static String getBookingDate() {
-        System.out.println("Please enter the date you would like to book the tickets for (dd/mm/yyyy): ");
-        String bookingDate = scanner.nextLine(); /* read user input for booking date */
-        return bookingDate; /* return booking date */
-    }
+    //users screening info - date, time and avaliable seats for selected movie
+    public static Screening getScreening(Movie selectedMovie) {
+        ArrayList<Screening> availableScreenings = new ArrayList<Screening>(); /* array list to store available screenings for the selected movie */
 
-    //users booking time
-    public static String getBookingTime() {
-        System.out.println("Here are the avaiable movie times for the selected movie:");
-        //find a way to have specific movie times according to the movie, seat and date
-        //movie time should be affected by users previous choices
-        String bookingTime = scanner.nextLine(); /* read user input for booking time */
-        return bookingTime; /* return booking time */
+        //find screenings that belong to selected movie
+        for (Screening screening : screeningInventory) {
+            if (screening.getMovie().equals(selectedMovie)) { /* check if the screening's movie matches the selected movie */
+                availableScreenings.add(screening); /* add screening to available screenings array list */
+            }
+        }
+
+        //display available screenings for the selected movie
+        System.out.println("Here are the available screenings for the selected movie:");
+        for (int i = 0; i < availableScreenings.size(); i++) {
+            System.out.println((i + 1) + ". " + availableScreenings.get(i).getScreeningDate() + " at " + availableScreenings.get(i).getScreeningTime() + " - Available Seats: " + String.join(", ", availableScreenings.get(i).getAvailableSeats())); /* display screening date, time and available seats */
+        }
+
+        System.out.println("Please select a screening from the list by entering the corresponding number (1-" + availableScreenings.size() + "): ");
+        int screeningChoice = scanner.nextInt(); /* read user input for screening choice */
+        return availableScreenings.get(screeningChoice -1); /* return selected screening object from the available screenings array list */
     }
 
     //users seat numbers

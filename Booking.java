@@ -1,22 +1,19 @@
-import java.util.Random;
+//import packages
+import java.util.Random; /* import random to generate booking ID */
 
 public class Booking {
     //variables
     private String customerName;
-    private Movie movie; /* link Movie object, so data isn't duplicated */
     private int numberOfTickets;
-    private String bookingDate;
-    private String bookingTime;
-    private String[] seatNumbers; /* array to store multiple seat numbers */
+    private Screening screening; /* link Screening object, so data isn't duplicated */
+    private String[] seatNumbers; /* array to store customers seat numbers */
     private int bookingID; /* unique booking ID for each booking */
 
     //constructor
-    public Booking(String customerName, Movie movie, int numberOfTickets, String bookingDate, String bookingTime, String[] seatNumbers) {
+    public Booking(String customerName, int numberOfTickets, Screening screening, String[] seatNumbers) {
         this.customerName = customerName;
-        this.movie = movie;
         this.numberOfTickets = numberOfTickets;
-        this.bookingDate = bookingDate;
-        this.bookingTime = bookingTime;
+        this.screening = screening;
         this.seatNumbers = seatNumbers;
     }
 
@@ -29,14 +26,6 @@ public class Booking {
         return this.customerName;
     }
 
-    //movie
-    public void setMovie(Movie movie) {
-        this.movie = movie;
-    }
-    public Movie getMovie() {
-        return this.movie;
-    }
-
     //number of tickets
     public void setNumberOfTickets(int numberOfTickets) {
         this.numberOfTickets = numberOfTickets;
@@ -45,20 +34,12 @@ public class Booking {
         return this.numberOfTickets;
     }
 
-    //date
-    public void setBookingDate(String bookingDate) {
-        this.bookingDate = bookingDate;
+    //screening
+    public void setScreening(Screening screening) {
+        this.screening = screening;
     }
-    public String getBookingDate() {
-        return this.bookingDate;
-    }
-
-    //time
-    public void setBookingTime(String bookingTime) {
-        this.bookingTime = bookingTime;
-    }
-    public String getBookingTime() {
-        return this.bookingTime;
+    public Screening getScreening() {
+        return this.screening;
     }
 
     //seat numbers
@@ -79,12 +60,7 @@ public class Booking {
 
     //function to display booking information
     public String displayBookingInfo() {
-        return "Customer Name: " + this.customerName + "\nMovie Title: " + this.movie.getTitle() + "\nNumber of Tickets: " + this.numberOfTickets + "\nBooking Date: " + this.bookingDate + "\nBooking Time: " + this.bookingTime + "\nSeat Numbers: " + String.join(", ", this.seatNumbers); /* string join used to join strings together */
-    }
-
-    //function to generate receipt for booking
-    public String generateReceipt() {
-        return "Receipt for " + this.customerName + "\n" + displayBookingInfo() + "\n" + generateBookingID();
+        return "Customer Name: " + this.customerName + "\nMovie Title: " + this.screening.getMovie().getTitle() + "\nNumber of Tickets: " + this.numberOfTickets + "\nBooking Date: " + this.screening.getScreeningDate() + "\nBooking Time: " + this.screening.getScreeningTime() + "\nSeat Numbers: " + String.join(", ", this.seatNumbers); /* string join used to join strings together */
     }
 
     //generate a unique booking ID for each booking
@@ -92,5 +68,10 @@ public class Booking {
         Random ran = new Random();
         bookingID = ran.nextInt(1000000);
         return "Booking ID: " + bookingID;
+    }
+
+    //function to generate receipt for booking
+    public String generateReceipt() {
+        return "Receipt for " + this.customerName + "\n" + displayBookingInfo() + "\n" + generateBookingID();
     }
 }
