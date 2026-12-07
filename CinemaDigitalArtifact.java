@@ -206,15 +206,30 @@ public class CinemaDigitalArtifact {
             Movie selectedMovie = getMovie();
             int numberOfTickets = getNumberOfTickets();
             Screening selectedScreening = getScreening(selectedMovie);
-            String[] seatNumbers = getSeatNumbers();
+            String[] seatNumbers = getSeatNumbers(selectedScreening, numberOfTickets);
 
             //add booking to booking inventory
-            Booking booking = new Booking(customerName, selectedMovie, numberOfTickets, selectedScreening, seatNumbers);
+            Booking booking = new Booking(customerName, numberOfTickets, selectedScreening, seatNumbers);
             bookingInventory.add(booking);
 
             //display booking information
             System.out.println("Booking successful! Here are your booking details:");
             System.out.println(booking.displayBookingInfo()); /* display booking information using the displayBookingInfo method */
+
+            //confirm user booking and generate a reciept
+            System.out.println("Please type 'Confirm' in order to confirm your booking");
+            System.out.println("If you would like to change any booking details, type 'Change'");
+            String bookingChoice = scanner.nextLine();
+
+            if (bookingChoice.equalsIgnoreCase("confirm")) {
+                System.out.println(booking.generateReceipt());
+            }
+            else if (bookingChoice.equalsIgnoreCase("change")) {
+                bookTicket();
+            }
+            else {
+                System.out.println("Please type in a valid choice. Either 'Confirm' or 'Change'");
+            }
         }
     }
 
@@ -265,20 +280,94 @@ public class CinemaDigitalArtifact {
 
         System.out.println("Please select a screening from the list by entering the corresponding number (1-" + availableScreenings.size() + "): ");
         int screeningChoice = scanner.nextInt(); /* read user input for screening choice */
+        scanner.nextLine();
         return availableScreenings.get(screeningChoice -1); /* return selected screening object from the available screenings array list */
     }
 
     //users seat numbers
-    public static String[] getSeatNumbers() {
-        System.out.println("Here are the available seat numbers for the selected movie and time:");
-        //find a way to have specific seat numbers according to the movie, seat and date
-        //seat numbers should be affected by users previous choices
-        //display in a box format
-        return new String[0]; // Placeholder - replace with actual seat numbers
+    public static String[] getSeatNumbers(Screening selectedScreening, int numberOfTickets) {
+        System.out.println("Here are the available seat numbers for the selected movie, date and time:");
+        String[] availableSeats = selectedScreening.getAvailableSeats(); /* get available seats for the selected screening */
+        System.out.println("                                SCREEN");
+
+        //display available seat numbers for the selected screening using nested for loop
+        //nested for loop to display available seat numbers in a grid format
+        //use 'X' to indicate booked seats
+        for (char row = 'A'; row <= 'F'; row++) { /* outer loop for rows */
+            System.out.print(row + " "); /* print row letter */
+            for (int seat = 1; seat <= 15; seat++) { /* inner loop for seats */
+                String seatName = row + "" + seat; /* create seat name, empty string needed to java treats this as a string */
+                boolean isAvailable = false; /* boolean variable to check if seat is available */
+                for (String availableSeat : availableSeats) { /* loop through available seats */
+                    if (availableSeat.equals(seatName)) { /* check if seat is available */
+                        isAvailable = true; /* set isAvailable to true if seat is available */
+                        break; /* exit loop if seat is available */
+                    }
+                }
+                if (isAvailable) { /* check if seat is available */
+                    System.out.print("[" + seatName + "] "); /* print available seat name */
+                }
+                else {
+                    System.out.print("[X] "); /* print 'X' if seat is booked */
+                }
+            }
+            System.out.println(); /* print new line after each row */
+        }
+        //array to store selected seat numbers
+        String[] selectedSeatNumbers = new String[numberOfTickets];
+
+        //loop to get user input for seat numbers
+        for (int i = 0; i < numberOfTickets; i++) {
+            System.out.println("Please enter the seat number for ticket " + (i + 1) + ":");
+            String seatChoice = scanner.nextLine().toUpperCase(); /* read user input for seat choice and convert to uppercase */
+
+            boolean isAvailable = false; /* boolean variable to check if seat is available */
+            //loop through available seats to check if seat is available
+            for (String availableSeat : availableSeats) {
+                if (availableSeat.equalsIgnoreCase(seatChoice)){ /* ignore upper and lower case differences */
+                    isAvailable = true; /* set isAvailable to true if seat is available */
+                    break; /* exit loop if seat is available */
+                }
+            }
+
+            //check whether chosen seat is available or not
+            if (isAvailable) {
+                selectedSeatNumbers[i] = seatChoice; /* add seat to array */
+
+                //array list to store updated available seats after booking
+                ArrayList<String> updatedSeats = new ArrayList<String>();
+
+                //loop through seats
+                for (String seat : availableSeats) {
+                    //check if customers seat matches an avaiable seat
+                    if (!seat.equalsIgnoreCase(seatChoice)) {
+                        updatedSeats.add(seat); /* add the seat to array if it hasn't been selected */
+                    }
+                }
+
+                //convert array list back to string array and update screening object with new available seats
+                availableSeats = updatedSeats.toArray(new String[0]);
+                selectedScreening.setAvailableSeats(availableSeats);
+            }
+            //tell the user the seat isn't available
+            if (!isAvailable){
+                System.out.println("Unfortunately this seat is unavaible. Please select another seat");
+                i--; /* so that the customer is able to select that tickets seat again */
+            }
+        }
+        //return array containing all the seats customer has selected
+        return selectedSeatNumbers;
     }
 
     //method to cancel a booking
     public static void cancelBooking() {
         System.out.println("You have selected to cancel a booking. \nWould you like to continue? (yes/no)"); /* gives user option to go back to menu or continue */
+        String choiceToContinue = scanner.nextLine();
+
+        //only runs if user wants to continue
+        if (choiceToContinue.equalsIgnoreCase("yes")) {
+            System.out.println("Please provide the required information in order to proceed.");
+
+        }
     }
 }
