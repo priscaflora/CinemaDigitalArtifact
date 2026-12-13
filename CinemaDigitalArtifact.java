@@ -366,8 +366,17 @@ public class CinemaDigitalArtifact {
 
         //only runs if user wants to continue
         if (choiceToContinue.equalsIgnoreCase("yes")) {
-            System.out.println("Please provide the required information in order to proceed.");
+            System.out.println("Do you know your booking ID?");
+            choiceToContinue = scanner.nextLine();
 
+            if (choiceToContinue.equalsIgnoreCase("yes")) {
+                System.out.println("Please enter you booking ID below:");
+                String bookingInfo = scanner.nextLine();
+            }
+            else {
+                System.out.println("Please provide any relevant informtion from your booking.\ne.g. Your Full Name, Selected Movie, Booking Date, Booking Time, Number of poeple booked");
+                String bookingInfo = scanner.nextLine();
+            }
         }
     }
 }
