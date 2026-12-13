@@ -227,6 +227,7 @@ public class CinemaDigitalArtifact {
             String bookingChoice = scanner.nextLine();
 
             if (bookingChoice.equalsIgnoreCase("confirm")) {
+                bookingInventory.add(booking);
                 System.out.println(booking.generateReceipt());
                 saveBookingToFile(booking);
             }
@@ -367,13 +368,12 @@ public class CinemaDigitalArtifact {
 
     //helper method to save booking to bookings.csv
     public static void saveBookingToFile(Booking booking) {
-        try {
+        try (FileWriter myBookings = new FileWriter("C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv", true)) { /* try-with resource */
             //to create and write text to the bookings.csv file
-            FileWriter myBookings = new FileWriter("bookings.csv", true);
-            myBookings.write("booking.getBookingID()"); /* use for an integer */
+            myBookings.write("\n");
+            myBookings.write("Test"); /* use for an integer */
             myBookings.write(booking.getCustomerName());
-            myBookings.close(); /* closing file */
-            System.out.println("Booking added to system successfully");
+            System.out.println("Booking added to the system successfully");
         }
         catch (IOException e) {
             System.out.println("Error occurred. Booking has not been added to the system");
