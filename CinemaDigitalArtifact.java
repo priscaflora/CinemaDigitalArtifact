@@ -3,6 +3,11 @@ import java.util.Scanner; /* import scanner to read user input */
 
 import java.util.ArrayList; /* import array list to store movie objects */
 
+//file handling packages
+import java.io.File;
+import java.io.FileWriter; /* import file writer to write to booking.csv */
+import java.io.IOException;
+
 public class CinemaDigitalArtifact {
     //create object scanner to be read by all methods in the class
     static Scanner scanner = new Scanner(System.in); /* scanner must be static to be accessed by all methods */
@@ -223,6 +228,7 @@ public class CinemaDigitalArtifact {
 
             if (bookingChoice.equalsIgnoreCase("confirm")) {
                 System.out.println(booking.generateReceipt());
+                saveBookingToFile(booking);
             }
             else if (bookingChoice.equalsIgnoreCase("change")) {
                 bookTicket();
@@ -357,6 +363,22 @@ public class CinemaDigitalArtifact {
         }
         //return array containing all the seats customer has selected
         return selectedSeatNumbers;
+    }
+
+    //helper method to save booking to bookings.csv
+    public static void saveBookingToFile(Booking booking) {
+        try {
+            //to create and write text to the bookings.csv file
+            FileWriter myBookings = new FileWriter("bookings.csv", true);
+            myBookings.write("booking.getBookingID()"); /* use for an integer */
+            myBookings.write(booking.getCustomerName());
+            myBookings.close(); /* closing file */
+            System.out.println("Booking added to system successfully");
+        }
+        catch (IOException e) {
+            System.out.println("Error occurred. Booking has not been added to the system");
+            e.printStackTrace();
+        }
     }
 
     //method to cancel a booking

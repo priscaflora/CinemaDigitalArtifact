@@ -72,6 +72,6 @@ public class Booking {
 
     //function to generate receipt for booking
     public String generateReceipt() {
-        return "Receipt for " + this.customerName + "\n" + displayBookingInfo() + "\n" + generateBookingID();
+        return "Receipt for " + this.customerName + "\n" + generateBookingID() + "\n" + displayBookingInfo();
     }
 }
