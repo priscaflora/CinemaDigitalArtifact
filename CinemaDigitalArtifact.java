@@ -381,6 +381,23 @@ public class CinemaDigitalArtifact {
         }
     }
 
+    //helper method to read the bookings in the bookings.csv
+    public static void readBookingFromFile() {
+        File myBookings = new File("C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv");
+        /* tells java which file to read to */
+
+        try (Scanner bookingsReader = new Scanner(myBookings)) {
+            //while loop to run while there is a booking in the file
+            while (bookingsReader.hasNextLine()) {
+                String bookingDetails = bookingsReader.nextLine();
+                System.out.println(bookingDetails);
+            }
+        }
+        catch (IOException e) {
+            System.out.println("Error occurred. Unable to access bookings");
+        }
+    }
+
     //method to cancel a booking
     public static void cancelBooking() {
         System.out.println("You have selected to cancel a booking. \nWould you like to continue? (yes/no)"); /* gives user option to go back to menu or continue */
@@ -388,6 +405,9 @@ public class CinemaDigitalArtifact {
 
         //only runs if user wants to continue
         if (choiceToContinue.equalsIgnoreCase("yes")) {
+            //test helper method to read file
+            readBookingFromFile();
+
             System.out.println("Do you know your booking ID?");
             choiceToContinue = scanner.nextLine();
 
