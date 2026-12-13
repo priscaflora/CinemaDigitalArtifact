@@ -215,7 +215,6 @@ public class CinemaDigitalArtifact {
 
             //add booking to booking inventory
             Booking booking = new Booking(customerName, numberOfTickets, selectedScreening, seatNumbers);
-            bookingInventory.add(booking);
 
             //display booking information
             System.out.println("Booking successful! Here are your booking details:");
@@ -229,7 +228,7 @@ public class CinemaDigitalArtifact {
             if (bookingChoice.equalsIgnoreCase("confirm")) {
                 bookingInventory.add(booking);
                 System.out.println(booking.generateReceipt());
-                saveBookingToFile(booking);
+                saveBookingToFile(booking, selectedScreening);
             }
             else if (bookingChoice.equalsIgnoreCase("change")) {
                 bookTicket();
@@ -367,12 +366,13 @@ public class CinemaDigitalArtifact {
     }
 
     //helper method to save booking to bookings.csv
-    public static void saveBookingToFile(Booking booking) {
-        try (FileWriter myBookings = new FileWriter("C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv", true)) { /* try-with resource */
+    public static void saveBookingToFile(Booking booking, Screening screening) {
+        try (FileWriter myBookings = new FileWriter("C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv", true)) {
+            /* try-with resource, so file automatically closes. Added 'true', to append the file so a new booking can be added without overwritting the file */
             //to create and write text to the bookings.csv file
-            myBookings.write("\n");
-            myBookings.write("Test"); /* use for an integer */
-            myBookings.write(booking.getCustomerName());
+            myBookings.write("\n" + booking.getBookingID() + "," + booking.getCustomerName() + "," + screening.getMovie().getTitle() + "," + booking.getNumberOfTickets() + "," + screening.getScreeningDate() + "," + screening.getScreeningTime() + "," + String.join(" |", booking.getSeatNumbers()));
+            /* called methods to add all relevant information to csv file */
+            /* used String.toJoin to separate multiple seat numbers */
             System.out.println("Booking added to the system successfully");
         }
         catch (IOException e) {
