@@ -382,20 +382,31 @@ public class CinemaDigitalArtifact {
     }
 
     //helper method to read the bookings in the bookings.csv
-    public static void readBookingFromFile() {
+    //declare method as an array so it can store any possible matching bookings
+    public static ArrayList<String> readBookingFromFile(String bookingInfo) {
+        ArrayList<String> matchingBookings = new ArrayList<>(); /* array list to store matching bookings */
         File myBookings = new File("C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv");
         /* tells java which file to read to */
 
         try (Scanner bookingsReader = new Scanner(myBookings)) {
+            //if loop to skip the headings in the csv file
+            if (bookingsReader.hasNextLine()) {
+                bookingsReader.nextLine();
+            }
+
             //while loop to run while there is a booking in the file
             while (bookingsReader.hasNextLine()) {
                 String bookingDetails = bookingsReader.nextLine();
-                System.out.println(bookingDetails);
+                if (bookingDetails.toLowerCase().contains(bookingInfo.toLowerCase())) {
+                    matchingBookings.add(bookingDetails);
+                }
             }
         }
         catch (IOException e) {
             System.out.println("Error occurred. Unable to access bookings");
         }
+
+        return matchingBookings; /* return matching bookings */
     }
 
     //method to cancel a booking
@@ -405,19 +416,28 @@ public class CinemaDigitalArtifact {
 
         //only runs if user wants to continue
         if (choiceToContinue.equalsIgnoreCase("yes")) {
-            //test helper method to read file
-            readBookingFromFile();
-
             System.out.println("Do you know your booking ID?");
             choiceToContinue = scanner.nextLine();
 
             if (choiceToContinue.equalsIgnoreCase("yes")) {
                 System.out.println("Please enter you booking ID below:");
                 String bookingInfo = scanner.nextLine();
+                ArrayList<String> matchingBookings = readBookingFromFile(bookingInfo);
+
+                //for loop to display each booking on a new line
+                for (String booking : matchingBookings) {
+                    System.out.println(booking.replace("," , " , ")); /* use replace() method for space after each comma */
+                }
             }
             else {
-                System.out.println("Please provide any relevant informtion from your booking.\ne.g. Your Full Name, Selected Movie, Booking Date, Booking Time, Number of poeple booked");
+                System.out.println("Please provide any relevant informtion from your booking.\ne.g. Full Name, Movie Title, Number of Tickets, Booking Date, Booking Time, Seat Number(s)");
                 String bookingInfo = scanner.nextLine();
+                ArrayList<String> matchingBookings = readBookingFromFile(bookingInfo);
+                
+                //for loop to display each booking on a new line
+                for (String booking : matchingBookings) {
+                    System.out.println(booking.replace("," , ", ")); /* use replace() method for space after each comma */
+                }
             }
         }
     }
