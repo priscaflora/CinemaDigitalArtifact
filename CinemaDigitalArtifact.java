@@ -383,7 +383,8 @@ public class CinemaDigitalArtifact {
 
     //helper method to read the bookings in the bookings.csv
     //declare method as an array so it can store any possible matching bookings
-    public static ArrayList<String> readBookingFromFile(String bookingInfo) {
+    //use a boolean to get exact comparison if customer is searching by booking ID
+    public static ArrayList<String> readBookingFromFile(String bookingInfo, boolean searchBookingID) {
         ArrayList<String> matchingBookings = new ArrayList<>(); /* array list to store matching bookings */
         File myBookings = new File("C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv");
         /* tells java which file to read to */
@@ -397,8 +398,20 @@ public class CinemaDigitalArtifact {
             //while loop to run while there is a booking in the file
             while (bookingsReader.hasNextLine()) {
                 String bookingDetails = bookingsReader.nextLine();
-                if (bookingDetails.toLowerCase().contains(bookingInfo.toLowerCase())) {
-                    matchingBookings.add(bookingDetails);
+
+                //if statement to check if customer is searching by booking ID
+                if (searchBookingID) {
+                    String [] arrayBookingDetails = bookingDetails.split(","); /* split() to separate csv into individual fields */
+
+                    if (arrayBookingDetails[0].equals(bookingInfo)) { /* [0] used as booking ID is the first row */
+                        matchingBookings.add(bookingDetails);
+                    }
+                }
+                //search using other booking information
+                else {
+                    if (bookingDetails.toLowerCase().contains(bookingInfo.toLowerCase())) {
+                        matchingBookings.add(bookingDetails);
+                    }
                 }
             }
         }
@@ -419,26 +432,159 @@ public class CinemaDigitalArtifact {
             System.out.println("Do you know your booking ID?");
             choiceToContinue = scanner.nextLine();
 
+            ArrayList<String> matchingBookings; /* declare matching bookings array list */
+
+            //if user knows the booking ID, search using the booking ID
             if (choiceToContinue.equalsIgnoreCase("yes")) {
                 System.out.println("Please enter you booking ID below:");
                 String bookingInfo = scanner.nextLine();
-                ArrayList<String> matchingBookings = readBookingFromFile(bookingInfo);
-
-                //for loop to display each booking on a new line
-                for (String booking : matchingBookings) {
-                    System.out.println(booking.replace("," , " , ")); /* use replace() method for space after each comma */
-                }
+                matchingBookings = readBookingFromFile(bookingInfo, true); /* call the read method, true indicates the exact booking ID search */
             }
+            //if user doesn't know the booking ID, search using other info
             else {
                 System.out.println("Please provide any relevant informtion from your booking.\ne.g. Full Name, Movie Title, Number of Tickets, Booking Date, Booking Time, Seat Number(s)");
                 String bookingInfo = scanner.nextLine();
-                ArrayList<String> matchingBookings = readBookingFromFile(bookingInfo);
-                
-                //for loop to display each booking on a new line
-                for (String booking : matchingBookings) {
-                    System.out.println(booking.replace("," , ", ")); /* use replace() method for space after each comma */
+                matchingBookings = readBookingFromFile(bookingInfo, false); /* call read method, false indicates a general search */
+            }
+
+            //check if any bookings were found
+            if (matchingBookings.isEmpty()) {
+                System.out.println("No matching bookings were found");
+            }
+            //if at least one booking was found
+            else {
+                String selectedBooking = ""; /* variable to store booking that user wants to cancel */
+
+                //if more than one booking is found
+                if (matchingBookings.size() > 1) {
+                    System.out.println("More than one booking was found:");
+
+                    //for loop to loop through array list and display each booking
+                    for (String booking : matchingBookings) {
+                        System.out.println(booking.replace("," , ", ")); /* use replace() method for space after each comma */
+                    }
+
+                    //use boolean variable and ask customer to identify correct booking
+                    boolean validBookingID = false;
+
+                    //keep asking for bookingID until it matches a dislayed booking
+                    while (!validBookingID) {
+                        System.out.println("Please select the Booking ID of the booking you wish to cancel");
+                        String selectedID = scanner.nextLine().trim();
+
+                        //for loop to loop through all matching booking to check users booking ID
+                        for (String booking : matchingBookings) {
+                            String bookingID = booking.split(",")[0].trim(); /* split used to separate fields, first field index is booking ID, trim to remove any white space */
+
+                            //compare user booking ID with booking ID from bookings.csv file
+                            if (bookingID.equals(selectedID)) {
+                                selectedBooking = booking; /* store booking info if booking IDs match */
+                                validBookingID = true; /* change to true as valid booking ID entered */
+                                break; /* stop checking bookings */
+                            }
+                        }
+
+                        //if no valid match found, repeat loop
+                        if (!validBookingID) {
+                            System.out.println("This Booking ID doesn't match any of the bookings displayed. Enter the correct Booking ID");
+                        }
+                    }
+                }
+                //if only one booking is found
+                else {
+                    selectedBooking = matchingBookings.get(0);
+                    System.out.println("Booking found");
+                    System.out.println(selectedBooking.replace("," , ", ")); /* display bookings */
+                }
+
+                //confirm the correct booking
+                System.out.println("Is this the correct booking?");
+                choiceToContinue = scanner.nextLine();
+
+                //if is it the correct booking
+                if (choiceToContinue.equalsIgnoreCase("yes")) {
+                    System.out.println("Are you sure you want to cancel your booking? (yes/no)"); /* final cancellation confirmation */
+                    choiceToContinue = scanner.nextLine();
+
+                    //if user wants to cancel
+                    if (choiceToContinue.equalsIgnoreCase("yes")) {
+                        String bookingID = selectedBooking.split(",")[0].trim(); /* split used to separate fields, first field index is booking ID, trim to remove any white space */
+
+                        if (deleteBookingFromFile(bookingID)) { /* call delete method to check booking was removed */
+                            System.out.println("Your booking has been successfully cancelled");
+                        }
+                        else {
+                            System.out.println("Unable to cancel booking. Please try again");
+                        }
+                    }
+                    //if user doesn't want to cancel
+                    else {
+                        System.out.println("Aborting cancellation...\nYour booking has not been cancelled");
+                    }
+                }
+                //if it was not correct booking
+                else {
+                    System.out.println("Your booking was never confirmed");
                 }
             }
         }
+    }
+
+    //helper method to delete a booking from bookings.csv
+    public static boolean deleteBookingFromFile(String bookingID) {
+        ArrayList<String> remainingBookings = new ArrayList<>(); /* empty array list to store bookings that should remain in the bookings.csv file */
+        File myBookings = new File("C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv");
+        /* tells java which file to read to */
+
+        boolean bookingFound = false; /* to check if the booking we want to delete is in the file */
+
+        //read all bookings from the bookings.csv file
+        try (Scanner bookingsReader = new Scanner(myBookings)) { /* try-with resource */
+            //read through bookings.csv one line at a time
+            while (bookingsReader.hasNextLine()) {
+                String bookingDetails = bookingsReader.nextLine(); /* store next line in bookings.csv as a string */
+
+                //keep the header row when rewriting file
+                if (bookingDetails.startsWith("BookingID")) {
+                    remainingBookings.add(bookingDetails); /* add heading to arraylist */
+                }
+                //if line isn't heading then it is booking info
+                else {
+                    String currentID = bookingDetails.split(",")[0].trim(); /* split used to separate fields, first field index is booking ID, trim to remove any white space */
+
+                    //keep the booking if the Booking ID doesn't match
+                    if (!currentID.equals(bookingID)) {
+                        remainingBookings.add(bookingDetails); /* add to array list */
+                    }
+                    //if booking ID matches
+                    else {
+                        bookingFound = true; /* booking was found, don't add to array list */
+                    }
+                }
+            }
+        }
+        //catch errors
+        catch (IOException e) {
+            System.out.println("Error occurred. Unable to access bookings");
+            return false; /* booking couldn't be deleted */
+        }
+
+        // only rewrite to file if booking was found
+        if (bookingFound) {
+            try (FileWriter bookingsWriter = new FileWriter(myBookings)) { /* FileWriter overwrites to exsisting file, so true not needed */
+                //loop through all bookings we want to keep
+                for (String booking : remainingBookings) {
+                    bookingsWriter.write(booking + System.lineSeparator()); /* write remaining bookings in booking.csv, System.lineSeparator() adds a new line after each booking */
+                }
+
+                return true; /* booking was found and file was rewritten */
+            }
+            //catch errors
+            catch (IOException e) {
+                System.out.println("Error ocurred. Unable to update bookings");
+                return false; /* bookings.csv was not updated */
+            }
+        }
+        return false; /* booking ID was not found in bookings.csv */
     }
 }
