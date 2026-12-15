@@ -25,6 +25,9 @@ public class CinemaDigitalArtifact {
         //create screenings for each movie
         createScreenings();
 
+        //load existing bookings and reserve their seats
+        loadBookingsFromFile();
+
         //call the cinemaMenu method to display the menu and handle user input
         cinemaMenu();
     }
@@ -89,6 +92,51 @@ public class CinemaDigitalArtifact {
 
                 screeningInventory.add(screening); /* add screening to screening inventory */
             }
+        }
+    }
+
+    //method to load all existing bookings from bookings.csv
+    public static void loadBookingsFromFile() {
+        File myBookings = new File("C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv");
+        /* tells java which file to read to */
+
+        try (Scanner bookingsReader = new Scanner(myBookings)) { /* try-with resource to automatically close scanner after reading */
+            //skip the headings in bookings.csv
+            if (bookingsReader.hasNextLine()) {
+                bookingsReader.nextLine();
+            }
+
+            //while loop to read each booking record in the file
+            while (bookingsReader.hasNextLine()) {
+                String bookingDetails = bookingsReader.nextLine();
+                String[] bookingInfo = bookingDetails.split(","); /* store the booking information in an array, splits each booking into its separate fields */
+
+                //skip blank lines in bookings.csv so an array is not produced with no usable fields
+                if (bookingDetails.trim().isEmpty()) {
+                    continue; /* tells java to skip the rest of current loop and move onto to next line in the csv file */
+                }
+
+                //extract movie title, screening date, screening time
+                String movieTitle = bookingInfo[2].trim();
+                String screeningDate = bookingInfo[4].trim();
+                String screeningTime = bookingInfo[5].trim();
+
+                //for loop to loop through all screenings to find the matching screening
+                for (Screening screening : screeningInventory) {
+                    //check whether the movie, date and time match the saved booking
+                    if (screening.getMovie().getTitle().equalsIgnoreCase(movieTitle) && screening.getScreeningDate().equals(screeningDate) && screening.getScreeningTime().equals(screeningTime)) {
+                        //extract the booked seat numbers and turn it into a string so it can be passed in reserveSeats()
+                        String[] bookedSeats = bookingInfo[6].split("\\s*\\|\\s*"); /* separates the seats whenever it finds '|' allowing for spaces around it */
+                        /* bookingInfo[6] retrieves the seat numbers from bookings.csv */
+
+                        reservedSeats(screening, bookedSeats); /* remove booked seats from the screenings available seats */
+                        break; /* exit loop once the matching screening has been found */
+                    }
+                }
+            }
+        }
+        catch (IOException e) {
+            System.out.println("Unable to load existing bookings");
         }
     }
 
