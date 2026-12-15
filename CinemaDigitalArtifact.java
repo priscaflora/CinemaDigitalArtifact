@@ -428,6 +428,17 @@ public class CinemaDigitalArtifact {
                 }
             }
 
+            //for loop to check all previous selections
+            //to check if user has already selected this seat
+            for (int j = 0; j < i; j++) { /* 'i' represents the current ticket being selected, j represents the previous seats user has selected */
+                //compare new seat choice with previously selected seat
+                if (selectedSeatNumbers[j].equalsIgnoreCase(seatChoice)) {
+                    isAvailable = false; /* seat no longer available */
+                    System.out.println("You have already selected this seat. Please choose another seat option from the layout above");
+                    break; /* exit loop */
+                }
+            }
+
             //check whether chosen seat is available or not
             if (isAvailable) {
                 selectedSeatNumbers[i] = seatChoice; /* add seat to array */
