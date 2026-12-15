@@ -19,6 +19,18 @@ public class CinemaDigitalArtifact {
 
     //main method to run the cinema digital artifact program
     public static void main(String[] args) {
+        //create movie inventory
+        createMovies();
+
+        //create screenings for each movie
+        createScreenings();
+
+        //call the cinemaMenu method to display the menu and handle user input
+        cinemaMenu();
+    }
+
+    //method to create movies and add them to the movie inventory
+    public static void createMovies() {
         //create movie objects before calling the cinemaMenu method
         Movie movie1 = new Movie("The Hunger Games: Sunrise On The Reaping", "Action", 12, "2h 38m");
         Movie movie2 = new Movie("Avengers: Doomsday", "Science Fiction", 12, "2h 45m");
@@ -31,75 +43,53 @@ public class CinemaDigitalArtifact {
         movieInventory.add(movie3);
         movieInventory.add(movie4);
         movieInventory.add(movie5);
+    }
 
-        //create screening objects for each movie1
-        Screening m1Screening1 = new Screening(movie1, "13/12/2026", "18:00", new String[]{"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"});
-        Screening m1Screening2 = new Screening(movie1, "17/12/2026", "20:00", new String[]{"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"});
-        Screening m1Screening3 = new Screening(movie1, "02/01/2027", "18:00", new String[]{"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"});
-        Screening m1Screening4 = new Screening(movie1, "05/01/2027", "20:00", new String[]{"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"});
-        Screening m1Screening5 = new Screening(movie1, "14/02/2027", "18:00", new String[]{"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"});
-        //add screening objects to the array list
-        screeningInventory.add(m1Screening1);
-        screeningInventory.add(m1Screening2);
-        screeningInventory.add(m1Screening3);
-        screeningInventory.add(m1Screening4);
-        screeningInventory.add(m1Screening5);
+    //method to create screenings for every movie in the inventory
+    public static void createScreenings() {
+        //store the screening dates in an array
+        String[] screeningDates = {
+            "13/12/2026",
+            "17/12/2026",
+            "02/01/2027",
+            "05/01/2027",
+            "14/02/2027"
+        };
 
-        //create screening objects for each movie2
-        Screening m2screening1 = new Screening(movie2, "13/12/2026", "18:00", new String[]{"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"});
-        Screening m2screening2 = new Screening(movie2, "17/12/2026", "20:00", new String[]{"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"});
-        Screening m2screening3 = new Screening(movie2, "02/01/2027", "18:00", new String[]{"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"});
-        Screening m2screening4 = new Screening(movie2, "05/01/2027", "20:00", new String[]{"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"});
-        Screening m2screening5 = new Screening(movie2, "14/02/2027", "18:00", new String[]{"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"});
-        //add screening objects to the array list
-        screeningInventory.add(m2screening1);
-        screeningInventory.add(m2screening2);
-        screeningInventory.add(m2screening3);
-        screeningInventory.add(m2screening4);
-        screeningInventory.add(m2screening5);
+        //store screening times in an array
+        String[] screeningTimes = {
+            "18:00",
+            "10:00",
+            "18:00",
+            "15:00",
+            "20:00"
+        };
 
-       //create screening objects for each movie3
-        Screening m3screening1 = new Screening(movie3, "13/12/2026", "18:00", new String[]{"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"});
-        Screening m3screening2 = new Screening(movie3, "17/12/2026", "20:00", new String[]{"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"});
-        Screening m3screening3 = new Screening(movie3, "02/01/2027", "18:00", new String[]{"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"});
-        Screening m3screening4 = new Screening(movie3, "05/01/2027", "20:00", new String[]{"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"});
-        Screening m3screening5 = new Screening(movie3, "14/02/2027", "18:00", new String[]{"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"});
-        //add screening objects to the array list
-        screeningInventory.add(m3screening1);
-        screeningInventory.add(m3screening2);
-        screeningInventory.add(m3screening3);
-        screeningInventory.add(m3screening4);
-        screeningInventory.add(m3screening5);
+        //store the available seats in a 2D array
+        String[][] seatLayout = { /* 2D array to store multiple arrays, as each date has its own seat layout */
+            {"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"},
+            {"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"},
+            {"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"},
+            {"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"},
+            {"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"}
+        };
 
-        //create screening objects for each movie4
-        Screening m4screening1 = new Screening(movie4, "13/12/2026", "18:00", new String[]{"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"});
-        Screening m4screening2 = new Screening(movie4, "17/12/2026", "20:00", new String[]{"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"});
-        Screening m4screening3 = new Screening(movie4, "02/01/2027", "18:00", new String[]{"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"});
-        Screening m4screening4 = new Screening(movie4, "05/01/2027", "20:00", new String[]{"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"});
-        Screening m4screening5 = new Screening(movie4, "14/02/2027", "18:00", new String[]{"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"});
-        //add screening objects to the array list
-        screeningInventory.add(m4screening1);
-        screeningInventory.add(m4screening2);
-        screeningInventory.add(m4screening3);
-        screeningInventory.add(m4screening4);
-        screeningInventory.add(m4screening5);
+        //check that all the screening arrays contain the same number of entries
+        if (screeningDates.length != screeningTimes.length || screeningDates.length != seatLayout.length) {
+            System.out.println("Error: Screening information is incomplete");
+            return;
+        }
 
-        //create screening objects for each movie5
-        Screening m5screening1 = new Screening(movie5, "13/12/2026", "18:00", new String[]{"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"});
-        Screening m5screening2 = new Screening(movie5, "17/12/2026", "20:00", new String[]{"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"});
-        Screening m5screening3 = new Screening(movie5, "02/01/2027", "18:00", new String[]{"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"});
-        Screening m5screening4 = new Screening(movie5, "05/01/2027", "20:00", new String[]{"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"});
-        Screening m5screening5 = new Screening(movie5, "14/02/2027", "18:00", new String[]{"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"});
-        //add screening objects to the array list
-        screeningInventory.add(m5screening1);
-        screeningInventory.add(m5screening2);
-        screeningInventory.add(m5screening3);
-        screeningInventory.add(m5screening4);
-        screeningInventory.add(m5screening5);
+        //for loop to loop through movie inventory
+        for (Movie movie : movieInventory) {
+            //create screenings for the current movie for each date in the array
+            for (int i = 0; i < screeningDates.length; i++) {
+                //create a screening using the information at the current index
+                Screening screening = new Screening(movie, screeningDates[i], screeningTimes[i], seatLayout[i]);
 
-
-        //call the cinemaMenu method to display the menu and handle user input
-        cinemaMenu();
+                screeningInventory.add(screening); /* add screening to screening inventory */
+            }
+        }
     }
 
     //method to display the cinema menu
