@@ -286,6 +286,9 @@ public class CinemaDigitalArtifact {
 
             //if user wants to confirm
             if (bookingChoice.equalsIgnoreCase("confirm")) {
+                //reserve the selected seats now that the customer has confirmed
+                reservedSeats(selectedScreening, seatNumbers); /* pass in the screening that the user chose and the array containing the seats they selected */
+                
                 bookingInventory.add(booking);
                 System.out.println(booking.generateReceipt());
                 saveBookingToFile(booking, selectedScreening);
@@ -428,21 +431,6 @@ public class CinemaDigitalArtifact {
             //check whether chosen seat is available or not
             if (isAvailable) {
                 selectedSeatNumbers[i] = seatChoice; /* add seat to array */
-
-                //array list to store updated available seats after booking
-                ArrayList<String> updatedSeats = new ArrayList<String>();
-
-                //loop through seats
-                for (String seat : availableSeats) {
-                    //check if customers seat matches an avaiable seat
-                    if (!seat.equalsIgnoreCase(seatChoice)) {
-                        updatedSeats.add(seat); /* add the seat to array if it hasn't been selected */
-                    }
-                }
-
-                //convert array list back to string array and update screening object with new available seats
-                availableSeats = updatedSeats.toArray(new String[0]);
-                selectedScreening.setAvailableSeats(availableSeats);
             }
             //tell the user the seat isn't available
             if (!isAvailable){
@@ -452,6 +440,34 @@ public class CinemaDigitalArtifact {
         }
         //return array containing all the seats customer has selected
         return selectedSeatNumbers;
+    }
+
+    //helper method to reserve seats selected by the user after booking confirmation
+    //method is needed so that customers seats are not removed if they do not confirm their booking
+    public static void reservedSeats(Screening selectedScreening, String[] seatNumbers) {
+        ArrayList<String> remainingSeats = new ArrayList<String>(); /* array list to store remaining available seats */
+
+        String[] availableSeats = selectedScreening.getAvailableSeats(); /* get current available seats for selected screening */
+
+        //for loop to loop through all current available seats
+        for (String seat : availableSeats) {
+            boolean isSelected = false; /* checks if this seat has been selected */
+
+            //compares if available seat with users selected seat
+            for (String selectedSeat : seatNumbers) {
+                if (seat.equalsIgnoreCase(selectedSeat)) {
+                    isSelected = true;
+                    break; /* stop checking when match is found */
+                }
+            }
+
+            //only keeps seats that user didn't select
+            if (!isSelected) {
+                remainingSeats.add(seat);
+            }
+        }
+        //convert arraylist back into an array and update screening object and create a new string with inital length of 0
+        selectedScreening.setAvailableSeats(remainingSeats.toArray(new String[0]));
     }
 
     //helper method to save booking to bookings.csv
