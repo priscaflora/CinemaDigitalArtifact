@@ -1,3 +1,6 @@
+//import packages
+import java.util.Arrays; /* import array */
+
 public class Screening {
     //variables
     private Movie movie;
@@ -42,7 +45,10 @@ public class Screening {
     public void setAvailableSeats(String[] availableSeats) {
         this.availableSeats = availableSeats;
     }
+    //returns a copy of the available seats array to protect original data
     public String[] getAvailableSeats() {
-        return this.availableSeats;
+        return Arrays.copyOf(this.availableSeats, this.availableSeats.length);
+        /* Arrays.copyOf, creates a new array containing the same seat values */
+        /* any changes made to the returned array won't directly affect the screening objects internal array */
     }
 }
