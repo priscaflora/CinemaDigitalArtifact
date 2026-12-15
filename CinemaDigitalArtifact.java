@@ -1,7 +1,8 @@
 //import packages
 import java.util.Scanner; /* import scanner to read user input */
 
-import java.util.ArrayList; /* import array list to store movie objects */
+import java.util.ArrayList; /* import array list to store objects */
+import java.util.Arrays; /* import array */
 
 //file handling packages
 import java.io.File;
@@ -702,6 +703,9 @@ public class CinemaDigitalArtifact {
                         String bookingID = selectedBooking.split(",")[0].trim(); /* split used to separate fields, first field index is booking ID, trim to remove any white space */
 
                         if (deleteBookingFromFile(bookingID)) { /* call delete method to check booking was removed */
+                            restoreSeats(selectedBooking); /* restore seats from the cancelled booking */
+                            bookingInventory.removeIf(booking -> booking.getBookingID().equals(bookingID)); /* removes booking from booking inventory */
+                            /* removeIf check each booking object in the inventory, compares the booking ID with the booking ID being cancelled and removed the matching booking from the list */
                             System.out.println("Your booking has been successfully cancelled");
                         }
                         else {
@@ -777,5 +781,38 @@ public class CinemaDigitalArtifact {
             }
         }
         return false; /* booking ID was not found in bookings.csv */
+    }
+
+    //helper method to restore seats when a booking is cancelled
+    public static void restoreSeats(String selectedBooking) {
+        String[] bookingInfo = selectedBooking.split(","); /* split the booking info from bookings.csv into its fields */
+
+        //retrieve movie title, screening date and screening time
+        String movieTitle = bookingInfo[2];
+        String screeningDate = bookingInfo[4];
+        String screeningTime = bookingInfo[5];
+
+        //retrieve all seats that were booked
+        String[] cancelledSeats = bookingInfo[6].split("\\s*\\|\\s*"); /* allows spaces either side of '|' separator */
+
+        //for loop to find the screening that belongs to the booking
+        for (Screening screening : screeningInventory) {
+            if (screening.getMovie().getTitle().equalsIgnoreCase(movieTitle) && screening.getScreeningDate().equals(screeningDate) && screening.getScreeningTime().equals(screeningTime)) {
+                ArrayList<String> availableSeats = new ArrayList<>(Arrays.asList(screening.getAvailableSeats()));
+
+                //for loop to add the cancelled seats back into available seats
+                for (String seat : cancelledSeats) {
+                    //stop a seat from being added twice
+                    if(!availableSeats.contains(seat.trim())) {
+                        availableSeats.add(seat.trim());
+                    }
+                }
+
+                //update the screening with the restored seats
+                screening.setAvailableSeats(availableSeats.toArray(new String[0])); /* toArray converts the array list into an array as screening stores seats as a String[] */
+                /* String[0] teels java a string array is wanted */
+                break; /* exit loop once the correct screening has been found */
+            }
+        }
     }
 }
