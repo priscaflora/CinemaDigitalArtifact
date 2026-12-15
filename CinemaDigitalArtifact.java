@@ -116,17 +116,8 @@ public class CinemaDigitalArtifact {
             System.out.println("4. Exit");
             System.out.println("Enter your choice (1-4): ");
 
-            choice = scanner.nextInt(); /* read user input for menu choice */
-            scanner.nextLine(); /* clear the input buffer */
-
-            //validation check to ensure the user selects a valid option between 1 and 4
-            if (choice < 1 || choice > 4) {
-                System.out.println(choice + " is an invalid choice. Please select a valid option (1-4).");
-                continue; /* sends program back to the top of the loop */
-            }
-            else{
-                runningMenu = false; /* loop ends if user selects a valid option */
-            }
+            //get valid menu choice using the getValidatedNumber method
+            choice = getValidatedNumber(1, 4); /* ensures that user cannot enter zero or negative number or a number above 4, only intger inputs allowed */
 
             //switch statement to handle the user's menu choice
             switch (choice) {
@@ -147,10 +138,58 @@ public class CinemaDigitalArtifact {
         }
     }
 
+    //reusable input validation method
+    //instead of using an if validation method to handle input in each method independently
+    public static int getValidatedNumber(int minimum, int maximum) {
+        //while loop to keep asking user until they enter a valid number
+        while (true) {
+            String userInput = scanner.nextLine();
+
+            try {
+                int number = Integer.parseInt(userInput); /* convert string input into an integer */
+
+                //check whether the number is within the range
+                if (number >= minimum && number <= maximum) {
+                    return number; /* returns the valid method back to whichever method called it */
+                }
+                else {
+                    System.out.println("Invalid choice. Please enter a number between " + minimum + " and " + maximum);
+                }
+            }
+            //catch error if user does not enter an integer
+            catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a number");
+            }
+        }
+    }
+
+    //reusable method to validate yes/no answers
+    //instead of validating input in each method independently
+    public static String getValidatedYesNo() {
+        //while loop so user is asked to try again if the answer is not yes or no
+        while (true) {
+            String userInput = scanner.nextLine().trim(); /* trim used to remove any white space */
+
+            //checks if the user typed in no or yes, not case sensitive
+            if (userInput.equalsIgnoreCase("yes") || userInput.equalsIgnoreCase("no")) {
+                return userInput; /* returns valid userInput to the method that called it */
+            }
+            else {
+                System.out.println("Invalid input. Please enter 'yes' or 'no'");
+            }
+        }
+    }
+
     //method to view available movies
     public static void viewAvailableMovies() {
+        //checks if there are any movies in the inventory
+        if (movieInventory.isEmpty()) {
+            System.out.println("There are currently no movies available. Please try again later");
+            return; /* exits viewAvailableMovies safely */
+        }
+
         System.out.println("You have selected to view available movies. \nWould you like to continue? (yes/no)"); /* gives user option to go back to menu or continue */
-        String choiceToContinue = scanner.nextLine(); /* read user input for choice to continue */
+        String choiceToContinue = getValidatedYesNo(); /* validates that the user has entered yes or no using getValidatedYesNo method */
 
         //only runs if user wants to continue
         if (choiceToContinue.equalsIgnoreCase("yes")) {
@@ -166,17 +205,11 @@ public class CinemaDigitalArtifact {
                 //gives user the option to book a ticket, go back to the main menu or exit
                 System.out.println("\nHere are your options: \n1. Book a ticket \n2. Go back to the main menu \n3. Exit");
                 System.out.println("Enter your choice (1-3): ");
-                choice = scanner.nextInt(); /* read user input for menu choice */
-                scanner.nextLine(); /* clear the input buffer */
 
-                //validation check to ensure the user selects a valid option between 1 and 3
-                if (choice < 1 || choice > 3) {
-                    System.out.println(choice + " is an invalid choice. Please select a valid option (1-3).");
-                    continue; /* sends program back to the top of the loop */
-                }
-                else{
-                    runningOptions = false; /* loop ends if user selects a valid option */
-                }
+                //validation check to ensure the user selects a valid option between 1 and 3 using getValidatedNumber method
+                choice = getValidatedNumber(1, 3); /* ensures that user cannot enter zero or negative number or a number above 3, only intger inputs allowed */
+                
+                runningOptions = false; /* exit loop if user selects a valid option */
 
                 //switch statement to handle the user's menu choice
                 switch (choice) {
@@ -202,15 +235,28 @@ public class CinemaDigitalArtifact {
     //method to book a ticket
     public static void bookTicket() {
         System.out.println("You have selected to book a ticket. \nWould you like to continue? (yes/no)"); /* gives user option to go back to menu or continue */
-        String choiceToContinue = scanner.nextLine(); /* read user input for choice to continue */
+        String choiceToContinue = getValidatedYesNo(); /* validates that the user has entered yes or no using getValidatedYesNo method */
 
         //only runs if user wants to continue
         if (choiceToContinue.equalsIgnoreCase("yes")) {
             //call helper methods
             String customerName = getCustomerName();
+            
             Movie selectedMovie = getMovie();
+            //checks if movies are available
+            if (selectedMovie == null) {
+                return; /* exits bookTicket safely */
+            }
+
             int numberOfTickets = getNumberOfTickets();
+
             Screening selectedScreening = getScreening(selectedMovie);
+            //checks if any screenings are available so null isn't passed into getSeatNumbers
+            if (selectedScreening == null) {
+                System.out.println("No screenings are available for this movie");
+                return; /* exits out of bookTicket safely */
+            }
+
             String[] seatNumbers = getSeatNumbers(selectedScreening, numberOfTickets);
 
             //add booking to booking inventory
@@ -221,15 +267,30 @@ public class CinemaDigitalArtifact {
             System.out.println(booking.displayBookingInfo()); /* display booking information using the displayBookingInfo method */
 
             //confirm user booking and generate a reciept
-            System.out.println("Please type 'Confirm' in order to confirm your booking");
-            System.out.println("If you would like to change any booking details, type 'Change'");
-            String bookingChoice = scanner.nextLine();
+            String bookingChoice; /* declare variable so it can store text */
 
+            //while loop to keep asking user to enter a valid choice to either confirm or change
+            while (true) {
+                System.out.println("Please type 'Confirm' in order to confirm your booking");
+                System.out.println("If you would like to change any booking details, type 'Change'");
+
+                bookingChoice = scanner.nextLine().trim(); /* read user input, trim to remove white spaces */
+
+                //check whether user has entered either confirm or change, not case sensitive
+                if (bookingChoice.equalsIgnoreCase("confirm") || bookingChoice.equalsIgnoreCase("change")) {
+                    break; /* exit loop when valid choice is entered */
+                }
+
+                System.out.println("Invalid choice. Please enter either 'Confirm' or 'Change"); /* error message if input was invalid */
+            }
+
+            //if user wants to confirm
             if (bookingChoice.equalsIgnoreCase("confirm")) {
                 bookingInventory.add(booking);
                 System.out.println(booking.generateReceipt());
                 saveBookingToFile(booking, selectedScreening);
             }
+            //if user wants to change
             else if (bookingChoice.equalsIgnoreCase("change")) {
                 bookTicket();
             }
@@ -242,20 +303,37 @@ public class CinemaDigitalArtifact {
     //helper methods for booking a ticket
     //users name
     public static String getCustomerName() {
-        System.out.println("Please enter your full name: ");
-        String customerName = scanner.nextLine(); /* read user input for customer name */
-        return customerName; /* return customer name */
+        //while loop to keep asking until the user enters a valid name
+        while (true) {
+            System.out.println("Please enter your full name: ");
+            String customerName = scanner.nextLine().trim(); /* read user input for customer name, trim removes white spaces */
+            
+            //check that user has entered something, checks whether their are no characters
+            if (!customerName.isEmpty()) {
+                return customerName; /* return customer name, exits loop when valid name is entered */
+            }
+            else {
+                System.out.println("Invalid input. Your name cannot be empty. Please try again");
+            }
+        }
     }
 
     //users movie
     public static Movie getMovie() {
+        //checks whether any movies are available
+        if (movieInventory.isEmpty()) {
+            System.out.println("There are currently no movies available at the moment. Try again later");
+            return null; /* exits method safely */
+        }
+
         System.out.println("Here is a reminder of the available movies:");
         for (int i = 0; i < movieInventory.size(); i++) {
             System.out.println((i + 1) + ". " + movieInventory.get(i).displayMovieInfo()); /* display movie information using the displayMovieInfo method from the Movie class */
         }
         
         System.out.println("Please select a movie from the list by entering the corresponding number (1-" + movieInventory.size() + "): ");
-        int movieChoice = scanner.nextInt(); /* read user input for movie choice */
+        int movieChoice = getValidatedNumber(1, movieInventory.size()); /* get valid movie number between 1 and number of movies using getValidatedNumber method*/
+        /* ensures that user cannot enter zero or negative number, only intger inputs allowed */
 
         return movieInventory.get(movieChoice -1); /* return selected movie object from the movie inventory array list */
     }
@@ -263,7 +341,8 @@ public class CinemaDigitalArtifact {
     //users number of tickets
     public static int getNumberOfTickets() {
         System.out.println("Please enter the number of tickets you would like to book: ");
-        int numberOfTickets = scanner.nextInt(); /* read user input for number of tickets */
+        int numberOfTickets = getValidatedNumber(1, 10); /* get valid number of tickets between 1 and 10 using getValidatedNumber method*/
+        /* ensures that user cannot enter zero or negative number or a number higher than 10, only intger inputs allowed */
         return numberOfTickets; /* return number of tickets */
     }
 
@@ -278,6 +357,12 @@ public class CinemaDigitalArtifact {
             }
         }
 
+        //check whether any screenings are available for the selected movie
+        if (availableScreenings.isEmpty()) {
+            System.out.println("Sorry, there are currently no screening available for this movie");
+            return null;
+        }
+
         //display available screenings for the selected movie
         System.out.println("Here are the available screenings for the selected movie:");
         for (int i = 0; i < availableScreenings.size(); i++) {
@@ -285,8 +370,9 @@ public class CinemaDigitalArtifact {
         }
 
         System.out.println("Please select a screening from the list by entering the corresponding number (1-" + availableScreenings.size() + "): ");
-        int screeningChoice = scanner.nextInt(); /* read user input for screening choice */
-        scanner.nextLine();
+        int screeningChoice = getValidatedNumber(1, availableScreenings.size()); /* get valid screening number between 1 and the number of screenings available using getValidatedNumber method*/
+        /* ensures that user cannot enter zero or negative number, only intger inputs allowed */
+
         return availableScreenings.get(screeningChoice -1); /* return selected screening object from the available screenings array list */
     }
 
@@ -325,7 +411,7 @@ public class CinemaDigitalArtifact {
         //loop to get user input for seat numbers
         for (int i = 0; i < numberOfTickets; i++) {
             System.out.println("Please enter the seat number for ticket " + (i + 1) + ":");
-            String seatChoice = scanner.nextLine().toUpperCase(); /* read user input for seat choice and convert to uppercase */
+            String seatChoice = scanner.nextLine().trim().toUpperCase(); /* read user input for seat choice and convert to uppercase and remove white space */
 
             boolean isAvailable = false; /* boolean variable to check if seat is available */
             //loop through available seats to check if seat is available
@@ -425,25 +511,49 @@ public class CinemaDigitalArtifact {
     //method to cancel a booking
     public static void cancelBooking() {
         System.out.println("You have selected to cancel a booking. \nWould you like to continue? (yes/no)"); /* gives user option to go back to menu or continue */
-        String choiceToContinue = scanner.nextLine();
+        String choiceToContinue = getValidatedYesNo(); /* validates that the user has entered yes or no using getValidatedYesNo method */
 
         //only runs if user wants to continue
         if (choiceToContinue.equalsIgnoreCase("yes")) {
             System.out.println("Do you know your booking ID?");
-            choiceToContinue = scanner.nextLine();
+            choiceToContinue = getValidatedYesNo(); /* validates that the user has entered yes or no using getValidatedYesNo method */
 
             ArrayList<String> matchingBookings; /* declare matching bookings array list */
 
             //if user knows the booking ID, search using the booking ID
             if (choiceToContinue.equalsIgnoreCase("yes")) {
                 System.out.println("Please enter you booking ID below:");
-                String bookingInfo = scanner.nextLine();
+
+                String bookingInfo; /* declare variable so it can store text*/
+
+                //while loop to keep asking until user enters something
+                while (true) {
+                    bookingInfo = scanner.nextLine().trim(); /* user input for bookingID, trim to remove white space */
+
+                    //check that booking ID is not empty
+                    if (!bookingInfo.isEmpty()) {
+                        break; /* exit loop when valid input is entered */
+                    }
+                    System.out.println("Booking ID cannot be empty. Please enter valid choice");
+                }
                 matchingBookings = readBookingFromFile(bookingInfo, true); /* call the read method, true indicates the exact booking ID search */
             }
             //if user doesn't know the booking ID, search using other info
             else {
                 System.out.println("Please provide any relevant informtion from your booking.\ne.g. Full Name, Movie Title, Number of Tickets, Booking Date, Booking Time, Seat Number(s)");
-                String bookingInfo = scanner.nextLine();
+
+                String bookingInfo; /* declare variable so it can store text*/
+
+                //while loop to keep asking until user enters info
+                while (true) {
+                    bookingInfo = scanner.nextLine().trim(); /* user input for bookingID, trim to remove white space */
+
+                    //check that users given info is not empty
+                    if (!bookingInfo.isEmpty()) {
+                        break; /* exit loop when valid input in entered */
+                    }
+                    System.out.println("Relevant information cannot be empty. Please enter valid choice");
+                }
                 matchingBookings = readBookingFromFile(bookingInfo, false); /* call read method, false indicates a general search */
             }
 
@@ -499,12 +609,12 @@ public class CinemaDigitalArtifact {
 
                 //confirm the correct booking
                 System.out.println("Is this the correct booking?");
-                choiceToContinue = scanner.nextLine();
+                choiceToContinue = getValidatedYesNo(); /* validates that the user has entered yes or no using getValidatedYesNo method */
 
                 //if is it the correct booking
                 if (choiceToContinue.equalsIgnoreCase("yes")) {
                     System.out.println("Are you sure you want to cancel your booking? (yes/no)"); /* final cancellation confirmation */
-                    choiceToContinue = scanner.nextLine();
+                    choiceToContinue = getValidatedYesNo(); /* validates that the user has entered yes or no using getValidatedYesNo method */
 
                     //if user wants to cancel
                     if (choiceToContinue.equalsIgnoreCase("yes")) {
