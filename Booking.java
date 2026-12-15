@@ -8,7 +8,8 @@ public class Booking {
     private int numberOfTickets;
     private Screening screening; /* link Screening object, so data isn't duplicated */
     private String[] seatNumbers; /* array to store customers seat numbers */
-    private int bookingID; /* unique booking ID for each booking */
+    private final String bookingID; /* unique booking ID for each booking */
+    /* made it final so that it cannot be changed after initialisation, final means that the variable can only be assigned once */
 
     //constructor
     public Booking(String customerName, int numberOfTickets, Screening screening, String[] seatNumbers) {
@@ -17,9 +18,25 @@ public class Booking {
         this.screening = screening;
         this.seatNumbers = Arrays.copyOf(seatNumbers, seatNumbers.length); /* creates a copy of seat numbers array to prevent data modification */
 
-        //generate Booking ID when the booking object is created
+        //Booking ID
+        String initials = generateUserInitials(); /* generate users initials for Booking ID */
+
+        //create random object
         Random ran = new Random();
-        this.bookingID = ran.nextInt(10000); /* generates random number between 0 and 9999 */
+        String newBookingID; /* declare variable */
+
+        //keep generating Booking ID until a unique one is found
+        //do-while loop executes at least once, Booking ID needs to be generated at ;east once then check if it already exists
+        do {
+            int randomNumber = ran.nextInt(10000); /* generates random number between 0 and 9999 */
+
+            //combine initials and random number to create Booking ID
+            newBookingID = initials + randomNumber;
+        //check if generated Booking ID already exists
+        } while (CinemaDigitalArtifact.bookingIDExists(newBookingID));
+
+        //store unique Booking ID
+        this.bookingID = newBookingID;
     }
 
     //getters and setters
@@ -62,10 +79,8 @@ public class Booking {
     }
 
     //booking ID
-    public void setBookingID(int bookingID) {
-        this.bookingID = bookingID;
-    }
-    public int getBookingID() {
+    //don't need a setter as the booking ID is final
+    public String getBookingID() {
         return this.bookingID;
     }
 
@@ -77,6 +92,19 @@ public class Booking {
     //return Booking ID that was generated in the constructor
     public String generateBookingID() {
         return "Booking ID: " + bookingID;
+    }
+
+    //generates users initials for their personalised booking ID
+    public String generateUserInitials() {
+        String trimmedName = customerName.trim(); /* remove white spaces from beginning and end of users name */
+        String [] nameParts = trimmedName.split("\\s+"); /* split("\\s+") splits users name into separate words using spaces */
+        String firstInitial = nameParts[0].substring(0, 1); /* get first letter of the users first name */
+        /* nameParts[0] retrieves first name, substring(0, 1) extracts first letter */
+        String surnameInitial = nameParts[nameParts.length - 1].substring(0, 1); /* get first letter of users surname */
+        /* nameParts[nameParts.length - 1] retrieves surname, substring(0, 1) extracts first letter */
+
+        //combine both initals and convert to uppercase
+        return (firstInitial + surnameInitial).toUpperCase();
     }
 
     //function to generate receipt for booking

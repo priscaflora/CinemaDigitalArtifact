@@ -481,6 +481,18 @@ public class CinemaDigitalArtifact {
         selectedScreening.setAvailableSeats(remainingSeats.toArray(new String[0]));
     }
 
+    //helper method to check if a booking id already exists in the booking inventory
+    public static boolean bookingIDExists(String bookingID) {
+        //for loop to loop through all existing bookings
+        for (Booking booking : bookingInventory) {
+            //compare new Booking ID with the existing Booking ID
+            if (booking.getBookingID().equals(bookingID)) {
+                return true; /* Booking ID already exists */
+            }
+        }
+        return false; /* Booking ID doesn't already exists */
+    }
+
     //helper method to save booking to bookings.csv
     public static void saveBookingToFile(Booking booking, Screening screening) {
         try (FileWriter myBookings = new FileWriter("C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv", true)) {
