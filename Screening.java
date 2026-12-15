@@ -42,8 +42,9 @@ public class Screening {
     }
 
     //available seats
+    //stores a copy of array to protect orginal data
     public void setAvailableSeats(String[] availableSeats) {
-        this.availableSeats = availableSeats;
+        this.availableSeats = Arrays.copyOf(availableSeats, availableSeats.length);
     }
     //returns a copy of the available seats array to protect original data
     public String[] getAvailableSeats() {
