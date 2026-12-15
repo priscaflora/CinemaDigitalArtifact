@@ -1,5 +1,6 @@
 //import packages
-import java.util.Random; /* import random to generate booking ID */
+import java.util.Arrays; /* import random to generate booking ID */
+import java.util.Random; /* import array */
 
 public class Booking {
     //variables
@@ -14,11 +15,11 @@ public class Booking {
         this.customerName = customerName;
         this.numberOfTickets = numberOfTickets;
         this.screening = screening;
-        this.seatNumbers = seatNumbers;
+        this.seatNumbers = Arrays.copyOf(seatNumbers, seatNumbers.length); /* creates a copy of seat numbers array to prevent data modification */
 
         //generate Booking ID when the booking object is created
         Random ran = new Random();
-        this.bookingID = ran.nextInt(1000); /* generates random number between 0 and 1000 */
+        this.bookingID = ran.nextInt(10000); /* generates random number between 0 and 9999 */
     }
 
     //getters and setters
@@ -47,11 +48,17 @@ public class Booking {
     }
 
     //seat numbers
+    //updates seat numbers using a copy of the original array
     public void setSeatNumbers(String[] seatNumbers) {
-        this.seatNumbers = seatNumbers;
+        this.seatNumbers = Arrays.copyOf(seatNumbers, seatNumbers.length);
+        /* .length to tell java how many elements the array contains */
     }
+    //returns a copy of the seat numbers array, prevents modification
     public String[] getSeatNumbers() {
-        return this.seatNumbers;
+        return Arrays.copyOf(this.seatNumbers, this.seatNumbers.length);
+        /* Arrays.copyOf, creates a new array containing the same seat numbers */
+        /* any changes made to the returned array won't directly affect the screening objects internal array */
+        /* .length to tell java how many elements the array contains */
     }
 
     //booking ID
