@@ -486,7 +486,8 @@ public class CinemaDigitalArtifact {
         try (FileWriter myBookings = new FileWriter("C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv", true)) {
             /* try-with resource, so file automatically closes. Added 'true', to append the file so a new booking can be added without overwritting the file */
             //to create and write text to the bookings.csv file
-            myBookings.write("\n" + booking.getBookingID() + "," + booking.getCustomerName() + "," + screening.getMovie().getTitle() + "," + booking.getNumberOfTickets() + "," + screening.getScreeningDate() + "," + screening.getScreeningTime() + "," + String.join(" |", booking.getSeatNumbers()));
+            myBookings.write(System.lineSeparator() + booking.getBookingID() + "," + booking.getCustomerName() + "," + screening.getMovie().getTitle() + "," + booking.getNumberOfTickets() + "," + screening.getScreeningDate() + "," + screening.getScreeningTime() + "," + String.join(" |", booking.getSeatNumbers()));
+            /* use System.lineSeparator instead of \n as it makes file handling more portable between Windows, macOS and Linux*/
             /* called methods to add all relevant information to csv file */
             /* used String.toJoin to separate multiple seat numbers */
             System.out.println("Booking added to the system successfully");

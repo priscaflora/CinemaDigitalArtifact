@@ -15,6 +15,10 @@ public class Booking {
         this.numberOfTickets = numberOfTickets;
         this.screening = screening;
         this.seatNumbers = seatNumbers;
+
+        //generate Booking ID when the booking object is created
+        Random ran = new Random();
+        this.bookingID = ran.nextInt(1000); /* generates random number between 0 and 1000 */
     }
 
     //getters and setters
@@ -63,10 +67,8 @@ public class Booking {
         return "Customer Name: " + this.customerName + "\nMovie Title: " + this.screening.getMovie().getTitle() + "\nNumber of Ticket(s): " + this.numberOfTickets + "\nBooking Date: " + this.screening.getScreeningDate() + "\nBooking Time: " + this.screening.getScreeningTime() + "\nSeat Number(s): " + String.join(", ", this.seatNumbers); /* string join used to join strings together */
     }
 
-    //generate a unique booking ID for each booking
+    //return Booking ID that was generated in the constructor
     public String generateBookingID() {
-        Random ran = new Random();
-        bookingID = ran.nextInt(1000000);
         return "Booking ID: " + bookingID;
     }
 
