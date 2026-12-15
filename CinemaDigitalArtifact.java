@@ -248,14 +248,14 @@ public class CinemaDigitalArtifact {
                 return; /* exits bookTicket safely */
             }
 
-            int numberOfTickets = getNumberOfTickets();
-
             Screening selectedScreening = getScreening(selectedMovie);
             //checks if any screenings are available so null isn't passed into getSeatNumbers
             if (selectedScreening == null) {
                 System.out.println("No screenings are available for this movie");
                 return; /* exits out of bookTicket safely */
             }
+
+            int numberOfTickets = getNumberOfTickets(selectedScreening); /* asks how many tickets the user wants */
 
             String[] seatNumbers = getSeatNumbers(selectedScreening, numberOfTickets);
 
@@ -339,11 +339,14 @@ public class CinemaDigitalArtifact {
     }
 
     //users number of tickets
-    public static int getNumberOfTickets() {
+    public static int getNumberOfTickets(Screening selectScreening) {
+        //number of seats currently available for selected screening
+        int availableSeats = selectScreening.getAvailableSeats().length;
+
+        System.out.println("There are currently " + availableSeats + " seat(s) available");
         System.out.println("Please enter the number of tickets you would like to book: ");
-        int numberOfTickets = getValidatedNumber(1, 10); /* get valid number of tickets between 1 and 10 using getValidatedNumber method*/
-        /* ensures that user cannot enter zero or negative number or a number higher than 10, only intger inputs allowed */
-        return numberOfTickets; /* return number of tickets */
+
+        return getValidatedNumber(1, Math.min(10, availableSeats)); /* Math.min will return whichever number is smaller */
     }
 
     //users screening info - date, time and avaliable seats for selected movie
