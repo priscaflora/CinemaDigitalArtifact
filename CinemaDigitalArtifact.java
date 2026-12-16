@@ -1,7 +1,8 @@
 //import packages
 import java.util.Scanner; /* import scanner to read user input */
 
-import java.util.ArrayList; /* import array list to store movie objects */
+import java.util.ArrayList; /* import array list to store objects */
+import java.util.Arrays; /* import array */
 
 //file handling packages
 import java.io.File;
@@ -19,6 +20,21 @@ public class CinemaDigitalArtifact {
 
     //main method to run the cinema digital artifact program
     public static void main(String[] args) {
+        //create movie inventory
+        createMovies();
+
+        //create screenings for each movie
+        createScreenings();
+
+        //load existing bookings and reserve their seats
+        loadBookingsFromFile();
+
+        //call the cinemaMenu method to display the menu and handle user input
+        cinemaMenu();
+    }
+
+    //method to create movies and add them to the movie inventory
+    public static void createMovies() {
         //create movie objects before calling the cinemaMenu method
         Movie movie1 = new Movie("The Hunger Games: Sunrise On The Reaping", "Action", 12, "2h 38m");
         Movie movie2 = new Movie("Avengers: Doomsday", "Science Fiction", 12, "2h 45m");
@@ -31,75 +47,98 @@ public class CinemaDigitalArtifact {
         movieInventory.add(movie3);
         movieInventory.add(movie4);
         movieInventory.add(movie5);
+    }
 
-        //create screening objects for each movie1
-        Screening m1Screening1 = new Screening(movie1, "13/12/2026", "18:00", new String[]{"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"});
-        Screening m1Screening2 = new Screening(movie1, "17/12/2026", "20:00", new String[]{"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"});
-        Screening m1Screening3 = new Screening(movie1, "02/01/2027", "18:00", new String[]{"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"});
-        Screening m1Screening4 = new Screening(movie1, "05/01/2027", "20:00", new String[]{"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"});
-        Screening m1Screening5 = new Screening(movie1, "14/02/2027", "18:00", new String[]{"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"});
-        //add screening objects to the array list
-        screeningInventory.add(m1Screening1);
-        screeningInventory.add(m1Screening2);
-        screeningInventory.add(m1Screening3);
-        screeningInventory.add(m1Screening4);
-        screeningInventory.add(m1Screening5);
+    //method to create screenings for every movie in the inventory
+    public static void createScreenings() {
+        //store the screening dates in an array
+        String[] screeningDates = {
+            "13/12/2026",
+            "17/12/2026",
+            "02/01/2027",
+            "05/01/2027",
+            "14/02/2027"
+        };
 
-        //create screening objects for each movie2
-        Screening m2screening1 = new Screening(movie2, "13/12/2026", "18:00", new String[]{"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"});
-        Screening m2screening2 = new Screening(movie2, "17/12/2026", "20:00", new String[]{"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"});
-        Screening m2screening3 = new Screening(movie2, "02/01/2027", "18:00", new String[]{"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"});
-        Screening m2screening4 = new Screening(movie2, "05/01/2027", "20:00", new String[]{"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"});
-        Screening m2screening5 = new Screening(movie2, "14/02/2027", "18:00", new String[]{"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"});
-        //add screening objects to the array list
-        screeningInventory.add(m2screening1);
-        screeningInventory.add(m2screening2);
-        screeningInventory.add(m2screening3);
-        screeningInventory.add(m2screening4);
-        screeningInventory.add(m2screening5);
+        //store screening times in an array
+        String[] screeningTimes = {
+            "18:00",
+            "10:00",
+            "18:00",
+            "15:00",
+            "20:00"
+        };
 
-       //create screening objects for each movie3
-        Screening m3screening1 = new Screening(movie3, "13/12/2026", "18:00", new String[]{"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"});
-        Screening m3screening2 = new Screening(movie3, "17/12/2026", "20:00", new String[]{"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"});
-        Screening m3screening3 = new Screening(movie3, "02/01/2027", "18:00", new String[]{"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"});
-        Screening m3screening4 = new Screening(movie3, "05/01/2027", "20:00", new String[]{"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"});
-        Screening m3screening5 = new Screening(movie3, "14/02/2027", "18:00", new String[]{"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"});
-        //add screening objects to the array list
-        screeningInventory.add(m3screening1);
-        screeningInventory.add(m3screening2);
-        screeningInventory.add(m3screening3);
-        screeningInventory.add(m3screening4);
-        screeningInventory.add(m3screening5);
+        //store the available seats in a 2D array
+        String[][] seatLayout = { /* 2D array to store multiple arrays, as each date has its own seat layout */
+            {"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"},
+            {"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"},
+            {"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"},
+            {"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"},
+            {"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"}
+        };
 
-        //create screening objects for each movie4
-        Screening m4screening1 = new Screening(movie4, "13/12/2026", "18:00", new String[]{"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"});
-        Screening m4screening2 = new Screening(movie4, "17/12/2026", "20:00", new String[]{"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"});
-        Screening m4screening3 = new Screening(movie4, "02/01/2027", "18:00", new String[]{"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"});
-        Screening m4screening4 = new Screening(movie4, "05/01/2027", "20:00", new String[]{"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"});
-        Screening m4screening5 = new Screening(movie4, "14/02/2027", "18:00", new String[]{"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"});
-        //add screening objects to the array list
-        screeningInventory.add(m4screening1);
-        screeningInventory.add(m4screening2);
-        screeningInventory.add(m4screening3);
-        screeningInventory.add(m4screening4);
-        screeningInventory.add(m4screening5);
+        //check that all the screening arrays contain the same number of entries
+        if (screeningDates.length != screeningTimes.length || screeningDates.length != seatLayout.length) {
+            System.out.println("Error: Screening information is incomplete");
+            return;
+        }
 
-        //create screening objects for each movie5
-        Screening m5screening1 = new Screening(movie5, "13/12/2026", "18:00", new String[]{"A1", "A2", "A8", "A9", "A10", "B11", "B12", "B13", "B14", "B15", "C4", "C5", "C6", "C7", "C8"});
-        Screening m5screening2 = new Screening(movie5, "17/12/2026", "20:00", new String[]{"A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"});
-        Screening m5screening3 = new Screening(movie5, "02/01/2027", "18:00", new String[]{"B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "D3", "D4", "D5"});
-        Screening m5screening4 = new Screening(movie5, "05/01/2027", "20:00", new String[]{"D6", "D7", "D8", "D14", "D15", "E1", "E2", "E3", "E14", "E15", "F4", "F12", "F13", "F14", "F15"});
-        Screening m5screening5 = new Screening(movie5, "14/02/2027", "18:00", new String[]{"A1", "A2", "A13", "A14", "B5", "B6", "C2", "C3", "D4", "D5", "E1", "E2", "F9", "F10", "F11"});
-        //add screening objects to the array list
-        screeningInventory.add(m5screening1);
-        screeningInventory.add(m5screening2);
-        screeningInventory.add(m5screening3);
-        screeningInventory.add(m5screening4);
-        screeningInventory.add(m5screening5);
+        //for loop to loop through movie inventory
+        for (Movie movie : movieInventory) {
+            //create screenings for the current movie for each date in the array
+            for (int i = 0; i < screeningDates.length; i++) {
+                //create a screening using the information at the current index
+                Screening screening = new Screening(movie, screeningDates[i], screeningTimes[i], seatLayout[i]);
 
+                screeningInventory.add(screening); /* add screening to screening inventory */
+            }
+        }
+    }
 
-        //call the cinemaMenu method to display the menu and handle user input
-        cinemaMenu();
+    //method to load all existing bookings from bookings.csv
+    public static void loadBookingsFromFile() {
+        File myBookings = new File("C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv");
+        /* tells java which file to read to */
+
+        try (Scanner bookingsReader = new Scanner(myBookings)) { /* try-with resource to automatically close scanner after reading */
+            //skip the headings in bookings.csv
+            if (bookingsReader.hasNextLine()) {
+                bookingsReader.nextLine();
+            }
+
+            //while loop to read each booking record in the file
+            while (bookingsReader.hasNextLine()) {
+                String bookingDetails = bookingsReader.nextLine();
+                String[] bookingInfo = bookingDetails.split(","); /* store the booking information in an array, splits each booking into its separate fields */
+
+                //skip blank lines in bookings.csv so an array is not produced with no usable fields
+                if (bookingDetails.trim().isEmpty()) {
+                    continue; /* tells java to skip the rest of current loop and move onto to next line in the csv file */
+                }
+
+                //extract movie title, screening date, screening time
+                String movieTitle = bookingInfo[2].trim();
+                String screeningDate = bookingInfo[4].trim();
+                String screeningTime = bookingInfo[5].trim();
+
+                //for loop to loop through all screenings to find the matching screening
+                for (Screening screening : screeningInventory) {
+                    //check whether the movie, date and time match the saved booking
+                    if (screening.getMovie().getTitle().equalsIgnoreCase(movieTitle) && screening.getScreeningDate().equals(screeningDate) && screening.getScreeningTime().equals(screeningTime)) {
+                        //extract the booked seat numbers and turn it into a string so it can be passed in reserveSeats()
+                        String[] bookedSeats = bookingInfo[6].split("\\s*\\|\\s*"); /* separates the seats whenever it finds '|' allowing for spaces around it */
+                        /* bookingInfo[6] retrieves the seat numbers from bookings.csv */
+
+                        reservedSeats(screening, bookedSeats); /* remove booked seats from the screenings available seats */
+                        break; /* exit loop once the matching screening has been found */
+                    }
+                }
+            }
+        }
+        catch (IOException e) {
+            System.out.println("Unable to load existing bookings");
+        }
     }
 
     //method to display the cinema menu
@@ -116,17 +155,8 @@ public class CinemaDigitalArtifact {
             System.out.println("4. Exit");
             System.out.println("Enter your choice (1-4): ");
 
-            choice = scanner.nextInt(); /* read user input for menu choice */
-            scanner.nextLine(); /* clear the input buffer */
-
-            //validation check to ensure the user selects a valid option between 1 and 4
-            if (choice < 1 || choice > 4) {
-                System.out.println(choice + " is an invalid choice. Please select a valid option (1-4).");
-                continue; /* sends program back to the top of the loop */
-            }
-            else{
-                runningMenu = false; /* loop ends if user selects a valid option */
-            }
+            //get valid menu choice using the getValidatedNumber method
+            choice = getValidatedNumber(1, 4); /* ensures that user cannot enter zero or negative number or a number above 4, only intger inputs allowed */
 
             //switch statement to handle the user's menu choice
             switch (choice) {
@@ -147,10 +177,58 @@ public class CinemaDigitalArtifact {
         }
     }
 
+    //reusable input validation method
+    //instead of using an if validation method to handle input in each method independently
+    public static int getValidatedNumber(int minimum, int maximum) {
+        //while loop to keep asking user until they enter a valid number
+        while (true) {
+            String userInput = scanner.nextLine();
+
+            try {
+                int number = Integer.parseInt(userInput); /* convert string input into an integer */
+
+                //check whether the number is within the range
+                if (number >= minimum && number <= maximum) {
+                    return number; /* returns the valid method back to whichever method called it */
+                }
+                else {
+                    System.out.println("Invalid choice. Please enter a number between " + minimum + " and " + maximum);
+                }
+            }
+            //catch error if user does not enter an integer
+            catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a number");
+            }
+        }
+    }
+
+    //reusable method to validate yes/no answers
+    //instead of validating input in each method independently
+    public static String getValidatedYesNo() {
+        //while loop so user is asked to try again if the answer is not yes or no
+        while (true) {
+            String userInput = scanner.nextLine().trim(); /* trim used to remove any white space */
+
+            //checks if the user typed in no or yes, not case sensitive
+            if (userInput.equalsIgnoreCase("yes") || userInput.equalsIgnoreCase("no")) {
+                return userInput; /* returns valid userInput to the method that called it */
+            }
+            else {
+                System.out.println("Invalid input. Please enter 'yes' or 'no'");
+            }
+        }
+    }
+
     //method to view available movies
     public static void viewAvailableMovies() {
+        //checks if there are any movies in the inventory
+        if (movieInventory.isEmpty()) {
+            System.out.println("There are currently no movies available. Please try again later");
+            return; /* exits viewAvailableMovies safely */
+        }
+
         System.out.println("You have selected to view available movies. \nWould you like to continue? (yes/no)"); /* gives user option to go back to menu or continue */
-        String choiceToContinue = scanner.nextLine(); /* read user input for choice to continue */
+        String choiceToContinue = getValidatedYesNo(); /* validates that the user has entered yes or no using getValidatedYesNo method */
 
         //only runs if user wants to continue
         if (choiceToContinue.equalsIgnoreCase("yes")) {
@@ -166,17 +244,11 @@ public class CinemaDigitalArtifact {
                 //gives user the option to book a ticket, go back to the main menu or exit
                 System.out.println("\nHere are your options: \n1. Book a ticket \n2. Go back to the main menu \n3. Exit");
                 System.out.println("Enter your choice (1-3): ");
-                choice = scanner.nextInt(); /* read user input for menu choice */
-                scanner.nextLine(); /* clear the input buffer */
 
-                //validation check to ensure the user selects a valid option between 1 and 3
-                if (choice < 1 || choice > 3) {
-                    System.out.println(choice + " is an invalid choice. Please select a valid option (1-3).");
-                    continue; /* sends program back to the top of the loop */
-                }
-                else{
-                    runningOptions = false; /* loop ends if user selects a valid option */
-                }
+                //validation check to ensure the user selects a valid option between 1 and 3 using getValidatedNumber method
+                choice = getValidatedNumber(1, 3); /* ensures that user cannot enter zero or negative number or a number above 3, only intger inputs allowed */
+                
+                runningOptions = false; /* exit loop if user selects a valid option */
 
                 //switch statement to handle the user's menu choice
                 switch (choice) {
@@ -202,15 +274,28 @@ public class CinemaDigitalArtifact {
     //method to book a ticket
     public static void bookTicket() {
         System.out.println("You have selected to book a ticket. \nWould you like to continue? (yes/no)"); /* gives user option to go back to menu or continue */
-        String choiceToContinue = scanner.nextLine(); /* read user input for choice to continue */
+        String choiceToContinue = getValidatedYesNo(); /* validates that the user has entered yes or no using getValidatedYesNo method */
 
         //only runs if user wants to continue
         if (choiceToContinue.equalsIgnoreCase("yes")) {
             //call helper methods
             String customerName = getCustomerName();
+            
             Movie selectedMovie = getMovie();
-            int numberOfTickets = getNumberOfTickets();
+            //checks if movies are available
+            if (selectedMovie == null) {
+                return; /* exits bookTicket safely */
+            }
+
             Screening selectedScreening = getScreening(selectedMovie);
+            //checks if any screenings are available so null isn't passed into getSeatNumbers
+            if (selectedScreening == null) {
+                System.out.println("No screenings are available for this movie");
+                return; /* exits out of bookTicket safely */
+            }
+
+            int numberOfTickets = getNumberOfTickets(selectedScreening); /* asks how many tickets the user wants */
+
             String[] seatNumbers = getSeatNumbers(selectedScreening, numberOfTickets);
 
             //add booking to booking inventory
@@ -221,15 +306,33 @@ public class CinemaDigitalArtifact {
             System.out.println(booking.displayBookingInfo()); /* display booking information using the displayBookingInfo method */
 
             //confirm user booking and generate a reciept
-            System.out.println("Please type 'Confirm' in order to confirm your booking");
-            System.out.println("If you would like to change any booking details, type 'Change'");
-            String bookingChoice = scanner.nextLine();
+            String bookingChoice; /* declare variable so it can store text */
 
+            //while loop to keep asking user to enter a valid choice to either confirm or change
+            while (true) {
+                System.out.println("Please type 'Confirm' in order to confirm your booking");
+                System.out.println("If you would like to change any booking details, type 'Change'");
+
+                bookingChoice = scanner.nextLine().trim(); /* read user input, trim to remove white spaces */
+
+                //check whether user has entered either confirm or change, not case sensitive
+                if (bookingChoice.equalsIgnoreCase("confirm") || bookingChoice.equalsIgnoreCase("change")) {
+                    break; /* exit loop when valid choice is entered */
+                }
+
+                System.out.println("Invalid choice. Please enter either 'Confirm' or 'Change"); /* error message if input was invalid */
+            }
+
+            //if user wants to confirm
             if (bookingChoice.equalsIgnoreCase("confirm")) {
+                //reserve the selected seats now that the customer has confirmed
+                reservedSeats(selectedScreening, seatNumbers); /* pass in the screening that the user chose and the array containing the seats they selected */
+                
                 bookingInventory.add(booking);
                 System.out.println(booking.generateReceipt());
                 saveBookingToFile(booking, selectedScreening);
             }
+            //if user wants to change
             else if (bookingChoice.equalsIgnoreCase("change")) {
                 bookTicket();
             }
@@ -242,29 +345,50 @@ public class CinemaDigitalArtifact {
     //helper methods for booking a ticket
     //users name
     public static String getCustomerName() {
-        System.out.println("Please enter your full name: ");
-        String customerName = scanner.nextLine(); /* read user input for customer name */
-        return customerName; /* return customer name */
+        //while loop to keep asking until the user enters a valid name
+        while (true) {
+            System.out.println("Please enter your full name: ");
+            String customerName = scanner.nextLine().trim(); /* read user input for customer name, trim removes white spaces */
+            
+            //check that user has entered something, checks whether their are no characters
+            if (!customerName.isEmpty()) {
+                return customerName; /* return customer name, exits loop when valid name is entered */
+            }
+            else {
+                System.out.println("Invalid input. Your name cannot be empty. Please try again");
+            }
+        }
     }
 
     //users movie
     public static Movie getMovie() {
+        //checks whether any movies are available
+        if (movieInventory.isEmpty()) {
+            System.out.println("There are currently no movies available at the moment. Try again later");
+            return null; /* exits method safely */
+        }
+
         System.out.println("Here is a reminder of the available movies:");
         for (int i = 0; i < movieInventory.size(); i++) {
             System.out.println((i + 1) + ". " + movieInventory.get(i).displayMovieInfo()); /* display movie information using the displayMovieInfo method from the Movie class */
         }
         
         System.out.println("Please select a movie from the list by entering the corresponding number (1-" + movieInventory.size() + "): ");
-        int movieChoice = scanner.nextInt(); /* read user input for movie choice */
+        int movieChoice = getValidatedNumber(1, movieInventory.size()); /* get valid movie number between 1 and number of movies using getValidatedNumber method*/
+        /* ensures that user cannot enter zero or negative number, only intger inputs allowed */
 
         return movieInventory.get(movieChoice -1); /* return selected movie object from the movie inventory array list */
     }
 
     //users number of tickets
-    public static int getNumberOfTickets() {
+    public static int getNumberOfTickets(Screening selectScreening) {
+        //number of seats currently available for selected screening
+        int availableSeats = selectScreening.getAvailableSeats().length;
+
+        System.out.println("There are currently " + availableSeats + " seat(s) available");
         System.out.println("Please enter the number of tickets you would like to book: ");
-        int numberOfTickets = scanner.nextInt(); /* read user input for number of tickets */
-        return numberOfTickets; /* return number of tickets */
+
+        return getValidatedNumber(1, Math.min(10, availableSeats)); /* Math.min will return whichever number is smaller */
     }
 
     //users screening info - date, time and avaliable seats for selected movie
@@ -278,6 +402,12 @@ public class CinemaDigitalArtifact {
             }
         }
 
+        //check whether any screenings are available for the selected movie
+        if (availableScreenings.isEmpty()) {
+            System.out.println("Sorry, there are currently no screening available for this movie");
+            return null;
+        }
+
         //display available screenings for the selected movie
         System.out.println("Here are the available screenings for the selected movie:");
         for (int i = 0; i < availableScreenings.size(); i++) {
@@ -285,8 +415,9 @@ public class CinemaDigitalArtifact {
         }
 
         System.out.println("Please select a screening from the list by entering the corresponding number (1-" + availableScreenings.size() + "): ");
-        int screeningChoice = scanner.nextInt(); /* read user input for screening choice */
-        scanner.nextLine();
+        int screeningChoice = getValidatedNumber(1, availableScreenings.size()); /* get valid screening number between 1 and the number of screenings available using getValidatedNumber method*/
+        /* ensures that user cannot enter zero or negative number, only intger inputs allowed */
+
         return availableScreenings.get(screeningChoice -1); /* return selected screening object from the available screenings array list */
     }
 
@@ -325,7 +456,7 @@ public class CinemaDigitalArtifact {
         //loop to get user input for seat numbers
         for (int i = 0; i < numberOfTickets; i++) {
             System.out.println("Please enter the seat number for ticket " + (i + 1) + ":");
-            String seatChoice = scanner.nextLine().toUpperCase(); /* read user input for seat choice and convert to uppercase */
+            String seatChoice = scanner.nextLine().trim().toUpperCase(); /* read user input for seat choice and convert to uppercase and remove white space */
 
             boolean isAvailable = false; /* boolean variable to check if seat is available */
             //loop through available seats to check if seat is available
@@ -336,24 +467,20 @@ public class CinemaDigitalArtifact {
                 }
             }
 
+            //for loop to check all previous selections
+            //to check if user has already selected this seat
+            for (int j = 0; j < i; j++) { /* 'i' represents the current ticket being selected, j represents the previous seats user has selected */
+                //compare new seat choice with previously selected seat
+                if (selectedSeatNumbers[j].equalsIgnoreCase(seatChoice)) {
+                    isAvailable = false; /* seat no longer available */
+                    System.out.println("You have already selected this seat. Please choose another seat option from the layout above");
+                    break; /* exit loop */
+                }
+            }
+
             //check whether chosen seat is available or not
             if (isAvailable) {
                 selectedSeatNumbers[i] = seatChoice; /* add seat to array */
-
-                //array list to store updated available seats after booking
-                ArrayList<String> updatedSeats = new ArrayList<String>();
-
-                //loop through seats
-                for (String seat : availableSeats) {
-                    //check if customers seat matches an avaiable seat
-                    if (!seat.equalsIgnoreCase(seatChoice)) {
-                        updatedSeats.add(seat); /* add the seat to array if it hasn't been selected */
-                    }
-                }
-
-                //convert array list back to string array and update screening object with new available seats
-                availableSeats = updatedSeats.toArray(new String[0]);
-                selectedScreening.setAvailableSeats(availableSeats);
             }
             //tell the user the seat isn't available
             if (!isAvailable){
@@ -365,12 +492,53 @@ public class CinemaDigitalArtifact {
         return selectedSeatNumbers;
     }
 
+    //helper method to reserve seats selected by the user after booking confirmation
+    //method is needed so that customers seats are not removed if they do not confirm their booking
+    public static void reservedSeats(Screening selectedScreening, String[] seatNumbers) {
+        ArrayList<String> remainingSeats = new ArrayList<String>(); /* array list to store remaining available seats */
+
+        String[] availableSeats = selectedScreening.getAvailableSeats(); /* get current available seats for selected screening */
+
+        //for loop to loop through all current available seats
+        for (String seat : availableSeats) {
+            boolean isSelected = false; /* checks if this seat has been selected */
+
+            //compares if available seat with users selected seat
+            for (String selectedSeat : seatNumbers) {
+                if (seat.equalsIgnoreCase(selectedSeat)) {
+                    isSelected = true;
+                    break; /* stop checking when match is found */
+                }
+            }
+
+            //only keeps seats that user didn't select
+            if (!isSelected) {
+                remainingSeats.add(seat);
+            }
+        }
+        //convert arraylist back into an array and update screening object and create a new string with inital length of 0
+        selectedScreening.setAvailableSeats(remainingSeats.toArray(new String[0]));
+    }
+
+    //helper method to check if a booking id already exists in the booking inventory
+    public static boolean bookingIDExists(String bookingID) {
+        //for loop to loop through all existing bookings
+        for (Booking booking : bookingInventory) {
+            //compare new Booking ID with the existing Booking ID
+            if (booking.getBookingID().equals(bookingID)) {
+                return true; /* Booking ID already exists */
+            }
+        }
+        return false; /* Booking ID doesn't already exists */
+    }
+
     //helper method to save booking to bookings.csv
     public static void saveBookingToFile(Booking booking, Screening screening) {
         try (FileWriter myBookings = new FileWriter("C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv", true)) {
             /* try-with resource, so file automatically closes. Added 'true', to append the file so a new booking can be added without overwritting the file */
             //to create and write text to the bookings.csv file
-            myBookings.write("\n" + booking.getBookingID() + "," + booking.getCustomerName() + "," + screening.getMovie().getTitle() + "," + booking.getNumberOfTickets() + "," + screening.getScreeningDate() + "," + screening.getScreeningTime() + "," + String.join(" |", booking.getSeatNumbers()));
+            myBookings.write(System.lineSeparator() + booking.getBookingID() + "," + booking.getCustomerName() + "," + screening.getMovie().getTitle() + "," + booking.getNumberOfTickets() + "," + screening.getScreeningDate() + "," + screening.getScreeningTime() + "," + String.join(" |", booking.getSeatNumbers()));
+            /* use System.lineSeparator instead of \n as it makes file handling more portable between Windows, macOS and Linux*/
             /* called methods to add all relevant information to csv file */
             /* used String.toJoin to separate multiple seat numbers */
             System.out.println("Booking added to the system successfully");
@@ -425,25 +593,49 @@ public class CinemaDigitalArtifact {
     //method to cancel a booking
     public static void cancelBooking() {
         System.out.println("You have selected to cancel a booking. \nWould you like to continue? (yes/no)"); /* gives user option to go back to menu or continue */
-        String choiceToContinue = scanner.nextLine();
+        String choiceToContinue = getValidatedYesNo(); /* validates that the user has entered yes or no using getValidatedYesNo method */
 
         //only runs if user wants to continue
         if (choiceToContinue.equalsIgnoreCase("yes")) {
             System.out.println("Do you know your booking ID?");
-            choiceToContinue = scanner.nextLine();
+            choiceToContinue = getValidatedYesNo(); /* validates that the user has entered yes or no using getValidatedYesNo method */
 
             ArrayList<String> matchingBookings; /* declare matching bookings array list */
 
             //if user knows the booking ID, search using the booking ID
             if (choiceToContinue.equalsIgnoreCase("yes")) {
                 System.out.println("Please enter you booking ID below:");
-                String bookingInfo = scanner.nextLine();
+
+                String bookingInfo; /* declare variable so it can store text*/
+
+                //while loop to keep asking until user enters something
+                while (true) {
+                    bookingInfo = scanner.nextLine().trim(); /* user input for bookingID, trim to remove white space */
+
+                    //check that booking ID is not empty
+                    if (!bookingInfo.isEmpty()) {
+                        break; /* exit loop when valid input is entered */
+                    }
+                    System.out.println("Booking ID cannot be empty. Please enter valid choice");
+                }
                 matchingBookings = readBookingFromFile(bookingInfo, true); /* call the read method, true indicates the exact booking ID search */
             }
             //if user doesn't know the booking ID, search using other info
             else {
                 System.out.println("Please provide any relevant informtion from your booking.\ne.g. Full Name, Movie Title, Number of Tickets, Booking Date, Booking Time, Seat Number(s)");
-                String bookingInfo = scanner.nextLine();
+
+                String bookingInfo; /* declare variable so it can store text*/
+
+                //while loop to keep asking until user enters info
+                while (true) {
+                    bookingInfo = scanner.nextLine().trim(); /* user input for bookingID, trim to remove white space */
+
+                    //check that users given info is not empty
+                    if (!bookingInfo.isEmpty()) {
+                        break; /* exit loop when valid input in entered */
+                    }
+                    System.out.println("Relevant information cannot be empty. Please enter valid choice");
+                }
                 matchingBookings = readBookingFromFile(bookingInfo, false); /* call read method, false indicates a general search */
             }
 
@@ -499,18 +691,21 @@ public class CinemaDigitalArtifact {
 
                 //confirm the correct booking
                 System.out.println("Is this the correct booking?");
-                choiceToContinue = scanner.nextLine();
+                choiceToContinue = getValidatedYesNo(); /* validates that the user has entered yes or no using getValidatedYesNo method */
 
                 //if is it the correct booking
                 if (choiceToContinue.equalsIgnoreCase("yes")) {
                     System.out.println("Are you sure you want to cancel your booking? (yes/no)"); /* final cancellation confirmation */
-                    choiceToContinue = scanner.nextLine();
+                    choiceToContinue = getValidatedYesNo(); /* validates that the user has entered yes or no using getValidatedYesNo method */
 
                     //if user wants to cancel
                     if (choiceToContinue.equalsIgnoreCase("yes")) {
                         String bookingID = selectedBooking.split(",")[0].trim(); /* split used to separate fields, first field index is booking ID, trim to remove any white space */
 
                         if (deleteBookingFromFile(bookingID)) { /* call delete method to check booking was removed */
+                            restoreSeats(selectedBooking); /* restore seats from the cancelled booking */
+                            bookingInventory.removeIf(booking -> booking.getBookingID().equals(bookingID)); /* removes booking from booking inventory */
+                            /* removeIf check each booking object in the inventory, compares the booking ID with the booking ID being cancelled and removed the matching booking from the list */
                             System.out.println("Your booking has been successfully cancelled");
                         }
                         else {
@@ -586,5 +781,38 @@ public class CinemaDigitalArtifact {
             }
         }
         return false; /* booking ID was not found in bookings.csv */
+    }
+
+    //helper method to restore seats when a booking is cancelled
+    public static void restoreSeats(String selectedBooking) {
+        String[] bookingInfo = selectedBooking.split(","); /* split the booking info from bookings.csv into its fields */
+
+        //retrieve movie title, screening date and screening time
+        String movieTitle = bookingInfo[2];
+        String screeningDate = bookingInfo[4];
+        String screeningTime = bookingInfo[5];
+
+        //retrieve all seats that were booked
+        String[] cancelledSeats = bookingInfo[6].split("\\s*\\|\\s*"); /* allows spaces either side of '|' separator */
+
+        //for loop to find the screening that belongs to the booking
+        for (Screening screening : screeningInventory) {
+            if (screening.getMovie().getTitle().equalsIgnoreCase(movieTitle) && screening.getScreeningDate().equals(screeningDate) && screening.getScreeningTime().equals(screeningTime)) {
+                ArrayList<String> availableSeats = new ArrayList<>(Arrays.asList(screening.getAvailableSeats()));
+
+                //for loop to add the cancelled seats back into available seats
+                for (String seat : cancelledSeats) {
+                    //stop a seat from being added twice
+                    if(!availableSeats.contains(seat.trim())) {
+                        availableSeats.add(seat.trim());
+                    }
+                }
+
+                //update the screening with the restored seats
+                screening.setAvailableSeats(availableSeats.toArray(new String[0])); /* toArray converts the array list into an array as screening stores seats as a String[] */
+                /* String[0] teels java a string array is wanted */
+                break; /* exit loop once the correct screening has been found */
+            }
+        }
     }
 }

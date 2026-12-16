@@ -1,5 +1,6 @@
 //import packages
-import java.util.Random; /* import random to generate booking ID */
+import java.util.Arrays; /* import random to generate booking ID */
+import java.util.Random; /* import array */
 
 public class Booking {
     //variables
@@ -7,14 +8,35 @@ public class Booking {
     private int numberOfTickets;
     private Screening screening; /* link Screening object, so data isn't duplicated */
     private String[] seatNumbers; /* array to store customers seat numbers */
-    private int bookingID; /* unique booking ID for each booking */
+    private final String bookingID; /* unique booking ID for each booking */
+    /* made it final so that it cannot be changed after initialisation, final means that the variable can only be assigned once */
 
     //constructor
     public Booking(String customerName, int numberOfTickets, Screening screening, String[] seatNumbers) {
         this.customerName = customerName;
         this.numberOfTickets = numberOfTickets;
         this.screening = screening;
-        this.seatNumbers = seatNumbers;
+        this.seatNumbers = Arrays.copyOf(seatNumbers, seatNumbers.length); /* creates a copy of seat numbers array to prevent data modification */
+
+        //Booking ID
+        String initials = generateUserInitials(); /* generate users initials for Booking ID */
+
+        //create random object
+        Random ran = new Random();
+        String newBookingID; /* declare variable */
+
+        //keep generating Booking ID until a unique one is found
+        //do-while loop executes at least once, Booking ID needs to be generated at ;east once then check if it already exists
+        do {
+            int randomNumber = ran.nextInt(10000); /* generates random number between 0 and 9999 */
+
+            //combine initials and random number to create Booking ID
+            newBookingID = initials + randomNumber;
+        //check if generated Booking ID already exists
+        } while (CinemaDigitalArtifact.bookingIDExists(newBookingID));
+
+        //store unique Booking ID
+        this.bookingID = newBookingID;
     }
 
     //getters and setters
@@ -43,18 +65,22 @@ public class Booking {
     }
 
     //seat numbers
+    //updates seat numbers using a copy of the original array
     public void setSeatNumbers(String[] seatNumbers) {
-        this.seatNumbers = seatNumbers;
+        this.seatNumbers = Arrays.copyOf(seatNumbers, seatNumbers.length);
+        /* .length to tell java how many elements the array contains */
     }
+    //returns a copy of the seat numbers array, prevents modification
     public String[] getSeatNumbers() {
-        return this.seatNumbers;
+        return Arrays.copyOf(this.seatNumbers, this.seatNumbers.length);
+        /* Arrays.copyOf, creates a new array containing the same seat numbers */
+        /* any changes made to the returned array won't directly affect the screening objects internal array */
+        /* .length to tell java how many elements the array contains */
     }
 
     //booking ID
-    public void setBookingID(int bookingID) {
-        this.bookingID = bookingID;
-    }
-    public int getBookingID() {
+    //don't need a setter as the booking ID is final
+    public String getBookingID() {
         return this.bookingID;
     }
 
@@ -63,11 +89,22 @@ public class Booking {
         return "Customer Name: " + this.customerName + "\nMovie Title: " + this.screening.getMovie().getTitle() + "\nNumber of Ticket(s): " + this.numberOfTickets + "\nBooking Date: " + this.screening.getScreeningDate() + "\nBooking Time: " + this.screening.getScreeningTime() + "\nSeat Number(s): " + String.join(", ", this.seatNumbers); /* string join used to join strings together */
     }
 
-    //generate a unique booking ID for each booking
+    //return Booking ID that was generated in the constructor
     public String generateBookingID() {
-        Random ran = new Random();
-        bookingID = ran.nextInt(1000000);
         return "Booking ID: " + bookingID;
+    }
+
+    //generates users initials for their personalised booking ID
+    public String generateUserInitials() {
+        String trimmedName = customerName.trim(); /* remove white spaces from beginning and end of users name */
+        String [] nameParts = trimmedName.split("\\s+"); /* split("\\s+") splits users name into separate words using spaces */
+        String firstInitial = nameParts[0].substring(0, 1); /* get first letter of the users first name */
+        /* nameParts[0] retrieves first name, substring(0, 1) extracts first letter */
+        String surnameInitial = nameParts[nameParts.length - 1].substring(0, 1); /* get first letter of users surname */
+        /* nameParts[nameParts.length - 1] retrieves surname, substring(0, 1) extracts first letter */
+
+        //combine both initals and convert to uppercase
+        return (firstInitial + surnameInitial).toUpperCase();
     }
 
     //function to generate receipt for booking
