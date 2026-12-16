@@ -1,4 +1,6 @@
 //import packages
+package cinema;
+
 import java.util.Arrays; /* import array */
 
 public class Screening {

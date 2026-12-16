@@ -1,4 +1,5 @@
 //import packages
+package cinema;
 
 // Movie class to represent a movie with title, genre, and age rating
 public class Movie {

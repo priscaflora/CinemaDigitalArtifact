@@ -1,4 +1,5 @@
 //import packages
+package cinema;
 import java.util.Arrays; /* import random to generate booking ID */
 import java.util.Random; /* import array */
 
@@ -86,7 +87,7 @@ public class Booking {
 
     //function to display booking information
     public String displayBookingInfo() {
-        return "Customer Name: " + this.customerName + "\nMovie Title: " + this.screening.getMovie().getTitle() + "\nNumber of Ticket(s): " + this.numberOfTickets + "\nBooking Date: " + this.screening.getScreeningDate() + "\nBooking Time: " + this.screening.getScreeningTime() + "\nSeat Number(s): " + String.join(", ", this.seatNumbers); /* string join used to join strings together */
+        return "Customer Name: " + this.customerName + "\nMovie Title: " + this.screening.getMovie().getTitle() + "\nNumber of Ticket(s): " + this.numberOfTickets + "\nScreening Date: " + this.screening.getScreeningDate() + "\nScreening Time: " + this.screening.getScreeningTime() + "\nSeat Number(s): " + String.join(", ", this.seatNumbers); /* string join used to join strings together */
     }
 
     //return Booking ID that was generated in the constructor

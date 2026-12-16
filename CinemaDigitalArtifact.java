@@ -1,4 +1,9 @@
 //import packages
+package cinema;
+import cinema.payment.PaymentMethod;
+import cinema.payment.CardPayment;
+import cinema.payment.CashPayment;
+
 import java.util.Scanner; /* import scanner to read user input */
 
 import java.util.ArrayList; /* import array list to store objects */

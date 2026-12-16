@@ -1,4 +1,6 @@
 //import packages
+package cinema.payment;
+
 import java.util.Scanner;
 
 public interface PaymentMethod { /* interface to define what behaviour is required by all payment methods */
