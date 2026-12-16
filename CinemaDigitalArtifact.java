@@ -338,8 +338,9 @@ public class CinemaDigitalArtifact {
                 double totalAmount = calcTotal(numberOfTickets); /* total cost of the booking */
                 System.out.println("Your total payment is £" + totalAmount);
                 PaymentMethod selectedPaymentMethod = getPaymentMethod(); /* allow user to select payment method */
-                boolean paymentSuccessful = selectedPaymentMethod.processPayment(totalAmount); /* process the payment */
+                boolean paymentSuccessful = selectedPaymentMethod.processPayment(totalAmount, scanner); /* process the payment */
                 /* calls the same method regardless of users selected payment */
+                /* pass the scanner to the selected payment method */
 
                 //check if payment was successful
                 if (paymentSuccessful) {
