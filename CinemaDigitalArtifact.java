@@ -18,6 +18,10 @@ public class CinemaDigitalArtifact {
     static ArrayList<Booking> bookingInventory = new ArrayList<Booking>(); /* array list must be static to be accessed by all methods */
     static ArrayList<Screening> screeningInventory = new ArrayList<Screening>(); /* array list must be static to be accessed by all methods */
 
+    //cinema ticket price
+    private static final double TICKET_PRICE = 10.00; /* final so value can't be changed */
+    /* UPPER_SNAKE_CASE as this is a constant */
+
     //main method to run the cinema digital artifact program
     public static void main(String[] args) {
         //create movie inventory
@@ -129,6 +133,11 @@ public class CinemaDigitalArtifact {
                         //extract the booked seat numbers and turn it into a string so it can be passed in reserveSeats()
                         String[] bookedSeats = bookingInfo[6].split("\\s*\\|\\s*"); /* separates the seats whenever it finds '|' allowing for spaces around it */
                         /* bookingInfo[6] retrieves the seat numbers from bookings.csv */
+
+                        //check if the bookings.csv contains all the fields
+                        if (bookingInfo.length < 7) {
+                            break;
+                        }
 
                         reservedSeats(screening, bookedSeats); /* remove booked seats from the screenings available seats */
                         break; /* exit loop once the matching screening has been found */
@@ -325,12 +334,25 @@ public class CinemaDigitalArtifact {
 
             //if user wants to confirm
             if (bookingChoice.equalsIgnoreCase("confirm")) {
-                //reserve the selected seats now that the customer has confirmed
-                reservedSeats(selectedScreening, seatNumbers); /* pass in the screening that the user chose and the array containing the seats they selected */
-                
-                bookingInventory.add(booking);
-                System.out.println(booking.generateReceipt());
-                saveBookingToFile(booking, selectedScreening);
+                //implement payment
+                double totalAmount = calcTotal(numberOfTickets); /* total cost of the booking */
+                System.out.println("Your total payment is £" + totalAmount);
+                PaymentMethod selectedPaymentMethod = getPaymentMethod(); /* allow user to select payment method */
+                boolean paymentSuccessful = selectedPaymentMethod.processPayment(totalAmount); /* process the payment */
+                /* calls the same method regardless of users selected payment */
+
+                //check if payment was successful
+                if (paymentSuccessful) {
+                    //reserve the selected seats now that the customer has confirmed
+                    reservedSeats(selectedScreening, seatNumbers); /* pass in the screening that the user chose and the array containing the seats they selected */
+
+                    bookingInventory.add(booking); /* add confirmed booking to inventory */
+                    System.out.println(booking.generateReceipt());
+                    saveBookingToFile(booking, selectedScreening);
+                }
+                else {
+                    System.out.println("Payment failed. We cannot confirm your booking");
+                }
             }
             //if user wants to change
             else if (bookingChoice.equalsIgnoreCase("change")) {
@@ -389,6 +411,11 @@ public class CinemaDigitalArtifact {
         System.out.println("Please enter the number of tickets you would like to book: ");
 
         return getValidatedNumber(1, Math.min(10, availableSeats)); /* Math.min will return whichever number is smaller */
+    }
+
+    //helper method to calculate total cost of booking
+    public static double calcTotal(int numberOfTickets) {
+        return numberOfTickets * TICKET_PRICE; /* times the number of tickers by the ticket price */
     }
 
     //users screening info - date, time and avaliable seats for selected movie
@@ -518,6 +545,27 @@ public class CinemaDigitalArtifact {
         }
         //convert arraylist back into an array and update screening object and create a new string with inital length of 0
         selectedScreening.setAvailableSeats(remainingSeats.toArray(new String[0]));
+    }
+
+    //method to allow user to select payment method
+    public static PaymentMethod getPaymentMethod() {
+        //while loop to keep asking until user selects valid payment method
+        while (true) {
+            System.out.println("Select your payment method (1 or 2):");
+            System.out.println("1. Card");
+            System.out.println("2. Cash");
+            String choice = scanner.nextLine().trim();
+
+            //return correct payment object
+            switch (choice) { /* switch to handle users choice */
+                case "1":
+                    return new CardPayment();
+                case "2":
+                    return new CashPayment();
+                default:
+                    System.out.println("Invalid choice. Please select 1 or 2");
+            }
+        }
     }
 
     //helper method to check if a booking id already exists in the booking inventory
