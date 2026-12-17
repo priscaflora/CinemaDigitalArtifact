@@ -1,0 +1,52 @@
+//import packages
+package test; /* test package */
+
+import cinema.Movie; /* import movie class */
+import cinema.Screening; /* import screening class */
+
+//JUnit assertion methods
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+public class ScreeningTest {
+    //TC-SCR-001: Verify Screening object creation
+    @Test
+    public void testScreeningCreation() {
+        Movie movie = new Movie("The Hunger Games: Sunrise On The Reaping", "Action", 12, "2h 38m"); /* create Movie object using the constructor */
+
+        String[] seats = {"A1", "A2", "A3", "A4"};
+
+        Screening screening = new Screening(movie, "13/12/2026", "18:00", seats); /* create a screening object using the constructor */
+
+        assertSame(movie, screening.getMovie()); /* check that correct Movie object is returned */
+        assertEquals("13/12/2026", screening.getScreeningDate()); /* check the screening date */
+        assertEquals("18:00", screening.getScreeningTime()); /* check the screening date */
+        assertArrayEquals(seats, screening.getAvailableSeats()); /* check that the available seats match the original array */
+    }
+
+    //TC-SCR-002: Verify Screening setter methods
+    @Test
+    public void testScreeningSetters() {
+        Movie originalMovie = new Movie("The Hunger Games: Sunrise On The Reaping", "Action", 12, "2h 38m"); /* create Movie object using the constructor */
+        Movie updatedMovie = new Movie("Avengers: Doomsday", "Science Fiction", 12, "2h 45m");
+
+        String[] originalSeats = {"A1", "A2", "A3", "A4"}; /* original available seats array */
+
+        Screening screening = new Screening(originalMovie, "13/12/2026", "18:00", originalSeats); /* create a screening object using the constructor */
+
+        String[] updatedSeats = {"B1", "B2", "B3", "B4"}; /* updated available seats array */
+
+        //update the Screening object using setter methods
+        screening.setMovie(updatedMovie);
+        screening.setScreeningDate("17/12/2026");
+        screening.setScreeningTime("10:00");
+        screening.setAvailableSeats(updatedSeats);
+
+        assertSame(updatedMovie, screening.getMovie()); /* check that the movie was updated */
+        assertEquals("17/12/2026", screening.getScreeningDate()); /* check that screening date was updated */
+        assertEquals("10:00", screening.getScreeningTime()); /* check that screening time was updated */
+        assertArrayEquals(updatedSeats, screening.getAvailableSeats()); /* check that available seats was updated */
+    }
+}
