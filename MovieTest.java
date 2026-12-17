@@ -61,5 +61,14 @@ public class MovieTest {
         assertThrows(IllegalArgumentException.class, () -> {
             new Movie("The Hunger Games: Sunrise On The Reaping", "Action", -1, "2h 38m"); /* create Movie object with age rating -1 */
         });
+
+        Movie validMovie = new Movie("The Hunger Games: Sunrise On The Reaping", "Action", 12, "2h 38m"); /* create Movie object valid with age rating */
+
+        //check that setting a negative age rating throws an IllegalArgumentException
+        assertThrows(IllegalArgumentException.class, () -> {
+            validMovie.setAgeRating(-1);
+        });
+
+        assertEquals(12, validMovie.getAgeRating()); /* check that original age rating is unchanged */
     }
 }

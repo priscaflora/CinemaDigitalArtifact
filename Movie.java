@@ -41,6 +41,11 @@ public class Movie {
 
     //age rating
     public void setAgeRating(int ageRating) {
+        //check that age rating is not negative
+        if (ageRating < 0) {
+            throw new IllegalArgumentException("Age rating cannot be negative"); /* IllegalArgumentException is the Java exception used when a method or constructor receives an argument that is not allowed */
+        }
+
         this.ageRating = ageRating;
     }
     public int getAgeRating() {
