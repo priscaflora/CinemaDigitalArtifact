@@ -6,6 +6,7 @@ import cinema.Movie; /* import movie class */
 //JUnit assertion methods
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class MovieTest {
     //TC-MOV-001: Verify Movie object creation
@@ -56,8 +57,9 @@ public class MovieTest {
 
         assertEquals(0, zeroRating.getAgeRating()); /* check whether Movie object accepts age rating zero */
 
-        Movie negativeRating = new Movie("The Hunger Games: Sunrise On The Reaping", "Action", -1, "2h 38m"); /* create Movie object with age rating -1 */
-
-        assertEquals(-1, negativeRating.getAgeRating()); /* check whether Movie object accepts age rating -1 */
+        //check that negative age rating thrown an IllegalArgumentException
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Movie("The Hunger Games: Sunrise On The Reaping", "Action", -1, "2h 38m"); /* create Movie object with age rating -1 */
+        });
     }
 }
