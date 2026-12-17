@@ -49,4 +49,29 @@ public class ScreeningTest {
         assertEquals("10:00", screening.getScreeningTime()); /* check that screening time was updated */
         assertArrayEquals(updatedSeats, screening.getAvailableSeats()); /* check that available seats was updated */
     }
+
+    //TC-SCR-003: Verify available seats defensive copying
+    @Test
+    public void testAvailableSeatsDefensiveCopying() {
+        Movie movie = new Movie("The Hunger Games: Sunrise On The Reaping", "Action", 12, "2h 38m"); /* create Movie object using the constructor */
+
+        String[] originalSeats = {"A1", "A2", "A3", "A4"}; /* original available seats array */
+
+        Screening screening = new Screening(movie, "13/12/2026", "18:00", originalSeats); /* create a screening object using the constructor */
+
+        //Test 1
+        originalSeats[0] = "B1"; /* update the original array after creating the Screening object */
+        assertArrayEquals(new String[] {"A1", "A2", "A3", "A4"}, screening.getAvailableSeats()); /* check that the Screenings internal seats remain unchanged */
+
+        //Test 2
+        String[] retrievedSeats = screening.getAvailableSeats(); /* modify the array returned by the getter */
+        retrievedSeats[0] = "B2";
+        assertArrayEquals(new String[] {"A1", "A2", "A3", "A4"}, screening.getAvailableSeats()); /* check that the Screenings internal seats remain unchanged */
+
+        //Test 3
+        String[] updatesdSeats = {"B1", "B2", "B3", "B4"}; /* modify the array given to the setter */
+        screening.setAvailableSeats(updatesdSeats);
+        updatesdSeats[0] = "C1"; /* modify the original replacement array */
+        assertArrayEquals(new String[] {"B1", "B2", "B3", "B4"}, screening.getAvailableSeats()); /* check that the Screenings internal seats remain unchanged */
+    }
 }
