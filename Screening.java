@@ -9,9 +9,31 @@ public class Screening {
     private String screeningDate;
     private String screeningTime;
     private String[] availableSeats; /* stores available seats */
+
+    //validate that a string is not empty or blank - implemented due to JUnit testing
+    public void validateText(String value, String fieldName) {
+        //check if the value is null or only contains whitespace
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " cannot be empty");
+        }
+    }
     
     //constructor
     public Screening(Movie movie, String screeningDate, String screeningTime, String[] availableSeats) {
+        //validate that the fields are not empty or blank - implemented due to JUnit testing
+        validateText(screeningDate, "Screening date");
+        validateText(screeningTime, "Screening time");
+
+        //check that movie object has been given - implemented due to JUnit testing
+        if (movie == null) {
+            throw new IllegalArgumentException( "Movie  cannot be null");
+        }
+
+        //check that available seats have been given - implemented due to JUnit testing
+        if (availableSeats == null) {
+            throw new IllegalArgumentException( "Available seats  cannot be null");
+        }
+
         this.movie = movie;
         this.screeningDate = screeningDate;
         this.screeningTime = screeningTime;
@@ -29,6 +51,7 @@ public class Screening {
 
     //screening date
     public void setScreeningDate(String screeningDate) {
+        validateText(screeningDate, "Screening date");
         this.screeningDate = screeningDate;
     }
     public String getScreeningDate() {
@@ -37,6 +60,7 @@ public class Screening {
 
     //screening time
     public void setScreeningTime(String screeningTime) {
+        validateText(screeningTime, "Screening time");
         this.screeningTime = screeningTime;
     }
     public String getScreeningTime() {
@@ -46,6 +70,11 @@ public class Screening {
     //available seats
     //stores a copy of array to protect orginal data
     public void setAvailableSeats(String[] availableSeats) {
+        //check that available seats have been given - implemented due to JUnit testing
+        if (availableSeats == null) {
+            throw new IllegalArgumentException( "Available seats  cannot be null");
+        }
+
         this.availableSeats = Arrays.copyOf(availableSeats, availableSeats.length);
         /* .length to tell java how many elements the array contains */
     }
