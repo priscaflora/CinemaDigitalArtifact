@@ -12,8 +12,34 @@ public class Booking {
     private final String bookingID; /* unique booking ID for each booking */
     /* made it final so that it cannot be changed after initialisation, final means that the variable can only be assigned once */
 
+    //validate that a string is not empty or blank - implemented due to JUnit testing
+    public void validateText(String value, String fieldName) {
+        //check if the value is null or only contains whitespace
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " cannot be empty");
+        }
+    }
+
     //constructor
     public Booking(String customerName, int numberOfTickets, Screening screening, String[] seatNumbers) {
+        //validate users name - implemented due to JUnit testing
+        validateText(customerName, "Customer name");
+
+        //validate number of tickets - implemented due to JUnit testing
+        if (numberOfTickets <= 0) {
+            throw new IllegalArgumentException("Number of tickets must be greater than zero");
+        }
+
+        //validate that Screening object has been given - implemented due to JUnit testing
+        if (screening == null) {
+            throw new IllegalArgumentException("Screening cannot be null");
+        }
+
+        //validate that a seat numbers array has been given - implemented due to JUnit testing
+        if (seatNumbers == null) {
+            throw new IllegalArgumentException("Seat numbers cannot be null");
+        }
+
         this.customerName = customerName;
         this.numberOfTickets = numberOfTickets;
         this.screening = screening;
@@ -43,6 +69,7 @@ public class Booking {
     //getters and setters
     //customer name
     public void setCustomerName(String customerName) {
+        validateText(customerName, "Customer name");
         this.customerName = customerName;
     }
     public String getCustomerName() {
@@ -51,6 +78,11 @@ public class Booking {
 
     //number of tickets
     public void setNumberOfTickets(int numberOfTickets) {
+        //validate number of tickets - implemented due to JUnit testing
+        if (numberOfTickets <= 0) {
+            throw new IllegalArgumentException("Number of tickets must be greater than zero");
+        }
+
         this.numberOfTickets = numberOfTickets;
     }
     public int getNumberOfTickets() {
@@ -59,6 +91,11 @@ public class Booking {
 
     //screening
     public void setScreening(Screening screening) {
+        //validate that Screening object has been given - implemented due to JUnit testing
+        if (screening == null) {
+            throw new IllegalArgumentException("Screening cannot be null");
+        }
+
         this.screening = screening;
     }
     public Screening getScreening() {
@@ -73,6 +110,10 @@ public class Booking {
     }
     //returns a copy of the seat numbers array, prevents modification
     public String[] getSeatNumbers() {
+        //validate that a seat numbers array has been given - implemented due to JUnit testing
+        if (seatNumbers == null) {
+            throw new IllegalArgumentException("Seat numbers cannot be null");
+        }
         return Arrays.copyOf(this.seatNumbers, this.seatNumbers.length);
         /* Arrays.copyOf, creates a new array containing the same seat numbers */
         /* any changes made to the returned array won't directly affect the screening objects internal array */
