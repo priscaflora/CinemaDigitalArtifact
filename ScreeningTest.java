@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class ScreeningTest {
     //TC-SCR-001: Verify Screening object creation
@@ -73,5 +74,71 @@ public class ScreeningTest {
         screening.setAvailableSeats(updatesdSeats);
         updatesdSeats[0] = "C1"; /* modify the original replacement array */
         assertArrayEquals(new String[] {"B1", "B2", "B3", "B4"}, screening.getAvailableSeats()); /* check that the Screenings internal seats remain unchanged */
+    }
+
+    //TC-SCR-004: Verify Screening input validation
+    @Test
+    public void testScreeningInputValidation() {
+        Movie movie = new Movie("The Hunger Games: Sunrise On The Reaping", "Action", 12, "2h 38m"); /* create Movie object using the constructor */
+
+        String[] seats = {"A1", "A2", "A3", "A4"}; /* available seats array */
+
+        //Test 1
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Screening(null, "13/12/2026", "18:00", seats); /* constructor rejects a null movie object */
+        });
+
+        //Test 2
+        //check constructor rejects an empty or blank screening date
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Screening(movie, "", "18:00", seats);
+        });
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Screening(movie, " ", "18:00", seats);
+        });
+
+        //Test 3
+        //check constructor rejects an empty or blank screening time
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Screening(movie, "13/12/2026", "", seats);
+        });
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Screening(movie, "13/12/2026", " ", seats);
+        });
+
+        //Test 4
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Screening(movie, "13/12/2026", "18:00", null); /* constructor rejects a null available seats array */
+        });
+
+        Screening screening = new Screening(movie, "13/12/2026", "18:00", seats); /* valid Screening object for setter testing */
+
+        //Test 5
+        assertThrows(IllegalArgumentException.class, () -> {
+            screening.setAvailableSeats(null); /* check setter rejects a null available seats array */
+        });
+
+        assertArrayEquals(new String[] {"A1", "A2", "A3", "A4"}, screening.getAvailableSeats()); /* check that original available seats remain unchanged */
+    }
+
+    //TC-SCR-005: Verify Screening boundary condition
+    @Test
+    public void testScreeningBoundaryConditions() {
+        Movie movie = new Movie("The Hunger Games: Sunrise On The Reaping", "Action", 12, "2h 38m"); /* create Movie object using the constructor */
+
+        //Test 1
+        //create Screening with no available seats
+        String[] noSeats = {}; /* no available seats */
+        Screening emptyScreening = new Screening(movie, "13/12/2026", "18:00", noSeats);
+        assertEquals(0, emptyScreening.getAvailableSeats().length); /* check that available seats array is empty */
+
+        //Test 2
+        //create Screening with one available seat
+        String[] oneSeat = {"A1"}; /* one available seat */
+        Screening oneSeatScreening = new Screening(movie, "13/12/2026", "18:00", oneSeat);
+        assertEquals(1, oneSeatScreening.getAvailableSeats().length); /* check that available seats array only has one seat */
+        assertArrayEquals(new String[] {"A1"}, oneSeatScreening.getAvailableSeats()); /* check the seat identifier */
     }
 }
