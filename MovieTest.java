@@ -71,4 +71,69 @@ public class MovieTest {
 
         assertEquals(12, validMovie.getAgeRating()); /* check that original age rating is unchanged */
     }
+
+    //TC-MOV-005: Verify Movie input validation
+    @Test
+    public void testMovieInput() {
+        //check that constructor rejects an empty or blank title
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Movie("", "Action", 12, "2h 38m");
+        });
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Movie(" ", "Action", 12, "2h 38m");
+        });
+
+        //check that constructor rejects an empty or blank genre
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Movie("The Hunger Games: Sunrise On The Reaping", "", 12, "2h 38m");
+        });
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Movie("The Hunger Games: Sunrise On The Reaping", " ", 12, "2h 38m");
+        });
+
+        //check that constructor rejects an empty or blank duration
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Movie("The Hunger Games: Sunrise On The Reaping", "Action", 12, "");
+        });
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Movie("The Hunger Games: Sunrise On The Reaping", "Action", 12, " ");
+        });
+
+        Movie movie = new Movie("The Hunger Games: Sunrise On The Reaping", "Action", 12, "2h 38m"); /* create Movie object using the constructor */
+
+        //check that the title setter rejects empty and blank values
+        assertThrows(IllegalArgumentException.class, () -> {
+            movie.setTitle("");
+        });
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            movie.setTitle(" ");
+        });
+
+        //check that the genre setter rejects empty and blank values
+        assertThrows(IllegalArgumentException.class, () -> {
+            movie.setGenre("");
+        });
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            movie.setGenre(" ");
+        });
+
+        //check that the duration setter rejects empty and blank values
+        assertThrows(IllegalArgumentException.class, () -> {
+            movie.setDuration("");
+        });
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            movie.setDuration(" ");
+        });
+
+        //verify that the rejected values haven't changed the original values
+        assertEquals("The Hunger Games: Sunrise On The Reaping", movie.getTitle());
+        assertEquals("Action", movie.getGenre());
+        assertEquals("2h 38m", movie.getDuration());
+    }
 }
