@@ -201,4 +201,35 @@ public class BookingTest {
         Booking emptySeatsBooking = new Booking("John Doe", 1, screening, new String[] {});
         assertArrayEquals(new String[] {}, emptySeatsBooking.getSeatNumbers()); /* check that empty seat array was accepted */
     }
+
+    //TC-BKG-006: Verify Booking information and receipt generation
+    @Test
+    public void testBookingInformationAndReceipt() {
+        Movie movie = new Movie("The Hunger Games: Sunrise On The Reaping", "Action", 12, "2h 38m"); /* create Movie object using the constructor */
+
+        String[] availableSeats = {"A1", "A2", "A3", "A4"};
+
+        Screening screening = new Screening(movie, "13/12/2026", "18:00", availableSeats); /* create a screening object using the constructor */
+
+        //Booking object
+        String[] seatNumbers = {"A1", "A2"};
+        Booking booking = new Booking("John Doe", 2, screening, seatNumbers);
+
+        String bookingID = booking.getBookingID(); /* retrieve the generated Booking ID */
+
+        //Test 1
+        //Check the Booking ID display method
+        String expectedBookingID = "Booking ID: " + bookingID;
+        assertEquals(expectedBookingID, booking.generateBookingID());
+
+        //Test 2
+        //Check the Booking information display method
+        String expectedBookingInfo = "Customer Name: John Doe\n" + "Movie Title: The Hunger Games: Sunrise On The Reaping\n" + "Number of Ticket(s): 2\n" + "Screening Date: 13/12/2026\n" + "Screening Time: 18:00\n" + "Seat Number(s): A1, A2";
+        assertEquals(expectedBookingInfo, booking.displayBookingInfo());
+
+        //Test 3
+        //Check the complete Booking receipt
+        String expectedReceipt = "Receipt for John Doe\n" + "Booking ID: " + bookingID +"\n" + expectedBookingInfo;
+        assertEquals(expectedReceipt, booking.generateReceipt());
+    }
 }
