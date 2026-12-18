@@ -40,7 +40,7 @@ public class Booking {
             throw new IllegalArgumentException("Seat numbers cannot be null");
         }
 
-        this.customerName = customerName;
+        this.customerName = customerName.trim(); /* added a trim to remove any spaces - implemented due to JUnit testing */
         this.numberOfTickets = numberOfTickets;
         this.screening = screening;
         this.seatNumbers = Arrays.copyOf(seatNumbers, seatNumbers.length); /* creates a copy of seat numbers array to prevent data modification */
@@ -70,7 +70,7 @@ public class Booking {
     //customer name
     public void setCustomerName(String customerName) {
         validateText(customerName, "Customer name");
-        this.customerName = customerName;
+        this.customerName = customerName.trim(); /* added a trim to remove any spaces - implemented due to JUnit testing */
     }
     public String getCustomerName() {
         return this.customerName;
@@ -105,15 +105,15 @@ public class Booking {
     //seat numbers
     //updates seat numbers using a copy of the original array
     public void setSeatNumbers(String[] seatNumbers) {
+        //validate that seat numbers have been given - implemented due to JUnit testing - added this line to the getter instead of the setter, JUnit testing helped me reveal this
+        if (seatNumbers == null) {
+            throw new IllegalArgumentException("Screening cannot be null");
+        }
         this.seatNumbers = Arrays.copyOf(seatNumbers, seatNumbers.length);
         /* .length to tell java how many elements the array contains */
     }
     //returns a copy of the seat numbers array, prevents modification
     public String[] getSeatNumbers() {
-        //validate that a seat numbers array has been given - implemented due to JUnit testing
-        if (seatNumbers == null) {
-            throw new IllegalArgumentException("Seat numbers cannot be null");
-        }
         return Arrays.copyOf(this.seatNumbers, this.seatNumbers.length);
         /* Arrays.copyOf, creates a new array containing the same seat numbers */
         /* any changes made to the returned array won't directly affect the screening objects internal array */
