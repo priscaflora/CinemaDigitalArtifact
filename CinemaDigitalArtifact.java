@@ -16,7 +16,7 @@ import java.io.IOException;
 
 public class CinemaDigitalArtifact {
     //create object scanner to be read by all methods in the class
-    static Scanner scanner = new Scanner(System.in); /* scanner must be static to be accessed by all methods */
+    public static Scanner scanner = new Scanner(System.in); /* scanner must be static to be accessed by all methods and public to be accessed by the testing class*/
 
     //array lists
     static ArrayList<Movie> movieInventory = new ArrayList<Movie>(); /* array list must be static to be accessed by all methods */
@@ -352,7 +352,7 @@ public class CinemaDigitalArtifact {
                     //reserve the selected seats now that the customer has confirmed
                     reservedSeats(selectedScreening, seatNumbers); /* pass in the screening that the user chose and the array containing the seats they selected */
 
-                    bookingInventory.add(booking); /* add confirmed booking to inventory */
+                    addBookingToInventory(booking); /* add confirmed booking to inventory */
                     System.out.println(booking.generateReceipt());
                     saveBookingToFile(booking, selectedScreening);
                 }
@@ -586,12 +586,120 @@ public class CinemaDigitalArtifact {
         return false; /* Booking ID doesn't already exists */
     }
 
+    //method to add a confirmed booking to inventory - implemented so JUnit testing can be done on bookingIDExists
+    public static void addBookingToInventory(Booking booking) {
+        //gives program a controlled way to add bookings without exposing inventory list, as it is private
+        //prevents null booking from being added
+        //allows JUnit test to create a booking and add it directly without running the entire interactive booking process
+        if (booking == null) {
+            throw new IllegalArgumentException("Booking cannot be null");
+        }
+
+        bookingInventory.add(booking);
+    }
+
     //helper method to save booking to bookings.csv
     public static void saveBookingToFile(Booking booking, Screening screening) {
-        try (FileWriter myBookings = new FileWriter("C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv", true)) {
+        //normal bookings.csv file for cinema workflow
+        String filePath = "C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv";
+
+        //call overload method to save booking
+        saveBookingToFile(booking, screening, filePath);
+    }
+
+    //helper method to read the bookings in the bookings.csv
+    //declare method as an array so it can store any possible matching bookings
+    //use a boolean to get exact comparison if customer is searching by booking ID
+    public static ArrayList<String> readBookingFromFile(String bookingInfo, boolean searchBookingID) {
+        //normal bookings.csv file for cinema workflow
+        String filePath = "C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv";
+        /* tells java which file to read to */
+
+        //call the overloaded method to read csv
+        return readBookingFromFile(bookingInfo, searchBookingID, filePath);
+    }
+
+    //method to cancel a booking
+    public static void cancelBooking() {
+        //normal bookings.csv file for cinema workflow
+        String filePath = "C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv";
+
+        //call overload method to cancel booking
+        cancelBooking(filePath);
+    }
+
+    //helper method to delete a booking from bookings.csv
+    public static boolean deleteBookingFromFile(String bookingID) {
+        String filePath = "C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv";
+        /* tells java which file to read to */
+
+        //call the overload method
+        return deleteBookingFromFile(bookingID, filePath);
+    }
+
+    //helper method to restore seats when a booking is cancelled
+    public static void restoreSeats(String selectedBooking) {
+        String[] bookingInfo = selectedBooking.split(","); /* split the booking info from bookings.csv into its fields */
+
+        //retrieve movie title, screening date and screening time
+        String movieTitle = bookingInfo[2];
+        String screeningDate = bookingInfo[4];
+        String screeningTime = bookingInfo[5];
+
+        //retrieve all seats that were booked
+        String[] cancelledSeats = bookingInfo[6].split("\\s*\\|\\s*"); /* allows spaces either side of '|' separator */
+
+        //for loop to find the screening that belongs to the booking
+        for (Screening screening : screeningInventory) {
+            if (screening.getMovie().getTitle().equalsIgnoreCase(movieTitle) && screening.getScreeningDate().equals(screeningDate) && screening.getScreeningTime().equals(screeningTime)) {
+                ArrayList<String> availableSeats = new ArrayList<>(Arrays.asList(screening.getAvailableSeats()));
+
+                //for loop to add the cancelled seats back into available seats
+                for (String seat : cancelledSeats) {
+                    //stop a seat from being added twice
+                    if(!availableSeats.contains(seat.trim())) {
+                        availableSeats.add(seat.trim());
+                    }
+                }
+
+                //update the screening with the restored seats
+                screening.setAvailableSeats(availableSeats.toArray(new String[0])); /* toArray converts the array list into an array as screening stores seats as a String[] */
+                /* String[0] teels java a string array is wanted */
+                break; /* exit loop once the correct screening has been found */
+            }
+        }
+    }
+
+    //return copy of inventories so it can be accessed by the CinemaDigitalArtifactTest file - JUnit test, without it being able to modify original list
+    //original inventories are private so JUnit test file will not be able to access
+    //copy of movie inventory
+    public static ArrayList<Movie> getMovieInventory() {
+        return new ArrayList<Movie>(movieInventory);
+    }
+
+    //copy of booking inventory
+    public static ArrayList<Booking> getBookingInventory() {
+        return new ArrayList<Booking>(bookingInventory);
+    }
+
+    //copy of screening inventory
+    public static ArrayList<Screening> getScreeningInventory() {
+        return new ArrayList<Screening>(screeningInventory);
+    }
+
+    //second bookings.csv file to be used for JUnit testing
+    public static void saveBookingToFile(Booking booking, Screening screening, String filePath) {
+        try (FileWriter myBookings = new FileWriter(filePath, true)) {
             /* try-with resource, so file automatically closes. Added 'true', to append the file so a new booking can be added without overwritting the file */
-            //to create and write text to the bookings.csv file
-            myBookings.write(System.lineSeparator() + booking.getBookingID() + "," + booking.getCustomerName() + "," + screening.getMovie().getTitle() + "," + booking.getNumberOfTickets() + "," + screening.getScreeningDate() + "," + screening.getScreeningTime() + "," + String.join(" |", booking.getSeatNumbers()));
+            //append booking details
+            myBookings.write(System.lineSeparator()
+                + booking.getBookingID() + ","
+                + booking.getCustomerName() + ","
+                + screening.getMovie().getTitle() + ","
+                + booking.getNumberOfTickets() + ","
+                + screening.getScreeningDate() + ","
+                + screening.getScreeningTime() + ","
+                + String.join(" |", booking.getSeatNumbers()));
             /* use System.lineSeparator instead of \n as it makes file handling more portable between Windows, macOS and Linux*/
             /* called methods to add all relevant information to csv file */
             /* used String.toJoin to separate multiple seat numbers */
@@ -603,13 +711,10 @@ public class CinemaDigitalArtifact {
         }
     }
 
-    //helper method to read the bookings in the bookings.csv
-    //declare method as an array so it can store any possible matching bookings
-    //use a boolean to get exact comparison if customer is searching by booking ID
-    public static ArrayList<String> readBookingFromFile(String bookingInfo, boolean searchBookingID) {
-        ArrayList<String> matchingBookings = new ArrayList<>(); /* array list to store matching bookings */
-        File myBookings = new File("C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv");
-        /* tells java which file to read to */
+    //overloaded method of readBookingFromFile so JUnit test can read it
+    public static ArrayList<String> readBookingFromFile(String bookingInfo, boolean searchBookingID, String filePath) {
+        ArrayList<String> matchingBookings = new ArrayList<>();
+        File myBookings = new File(filePath);
 
         try (Scanner bookingsReader = new Scanner(myBookings)) {
             //if loop to skip the headings in the csv file
@@ -644,8 +749,64 @@ public class CinemaDigitalArtifact {
         return matchingBookings; /* return matching bookings */
     }
 
-    //method to cancel a booking
-    public static void cancelBooking() {
+    //overloaded method of deleteBookingFromFile so JUnit test can read it
+    public static boolean deleteBookingFromFile(String bookingID, String filePath) {
+        ArrayList<String> remainingBookings = new ArrayList<>(); /* empty array list to store bookings that should remain in the bookings.csv file */
+        File myBookings = new File(filePath);
+
+        boolean bookingFound = false; /* to check if the booking we want to delete is in the file */
+
+        //read all bookings from the bookings.csv file
+        try (Scanner bookingsReader = new Scanner(myBookings)) { /* try-with resource */
+            //read through bookings.csv one line at a time
+            while (bookingsReader.hasNextLine()) {
+                String bookingDetails = bookingsReader.nextLine(); /* store next line in bookings.csv as a string */
+
+                //keep the header row when rewriting file
+                if (bookingDetails.startsWith("BookingID")) {
+                    remainingBookings.add(bookingDetails); /* add heading to arraylist */
+                }
+                //if line isn't heading then it is booking info
+                else {
+                    String currentID = bookingDetails.split(",")[0].trim(); /* split used to separate fields, first field index is booking ID, trim to remove any white space */
+
+                    //keep the booking if the Booking ID doesn't match
+                    if (!currentID.equals(bookingID)) {
+                        remainingBookings.add(bookingDetails); /* add to array list */
+                    }
+                    //if booking ID matches
+                    else {
+                        bookingFound = true; /* booking was found, don't add to array list */
+                    }
+                }
+            }
+        }
+        //catch errors
+        catch (IOException e) {
+            System.out.println("Error occurred. Unable to access bookings");
+            return false; /* booking couldn't be deleted */
+        }
+
+        // only rewrite to file if booking was found
+        if (bookingFound) {
+            try (FileWriter bookingsWriter = new FileWriter(myBookings)) { /* FileWriter overwrites to exsisting file, so true not needed */
+                //loop through all bookings we want to keep
+                for (String booking : remainingBookings) {
+                    bookingsWriter.write(booking + System.lineSeparator()); /* write remaining bookings in booking.csv, System.lineSeparator() adds a new line after each booking */
+                }
+
+                return true; /* booking was found and file was rewritten */
+            }
+            //catch errors
+            catch (IOException e) {
+                System.out.println("Error ocurred. Unable to update bookings");
+                return false; /* bookings.csv was not updated */
+            }
+        }
+        return false; /* booking ID was not found in bookings.csv */
+    }
+
+    public static void cancelBooking(String filePath) {
         System.out.println("You have selected to cancel a booking. \nWould you like to continue? (yes/no)"); /* gives user option to go back to menu or continue */
         String choiceToContinue = getValidatedYesNo(); /* validates that the user has entered yes or no using getValidatedYesNo method */
 
@@ -672,7 +833,7 @@ public class CinemaDigitalArtifact {
                     }
                     System.out.println("Booking ID cannot be empty. Please enter valid choice");
                 }
-                matchingBookings = readBookingFromFile(bookingInfo, true); /* call the read method, true indicates the exact booking ID search */
+                matchingBookings = readBookingFromFile(bookingInfo, true, filePath); /* call the read method, true indicates the exact booking ID search */
             }
             //if user doesn't know the booking ID, search using other info
             else {
@@ -690,7 +851,7 @@ public class CinemaDigitalArtifact {
                     }
                     System.out.println("Relevant information cannot be empty. Please enter valid choice");
                 }
-                matchingBookings = readBookingFromFile(bookingInfo, false); /* call read method, false indicates a general search */
+                matchingBookings = readBookingFromFile(bookingInfo, false, filePath); /* call read method, false indicates a general search */
             }
 
             //check if any bookings were found
@@ -756,7 +917,7 @@ public class CinemaDigitalArtifact {
                     if (choiceToContinue.equalsIgnoreCase("yes")) {
                         String bookingID = selectedBooking.split(",")[0].trim(); /* split used to separate fields, first field index is booking ID, trim to remove any white space */
 
-                        if (deleteBookingFromFile(bookingID)) { /* call delete method to check booking was removed */
+                        if (deleteBookingFromFile(bookingID, filePath)) { /* call delete method to check booking was removed */
                             restoreSeats(selectedBooking); /* restore seats from the cancelled booking */
                             bookingInventory.removeIf(booking -> booking.getBookingID().equals(bookingID)); /* removes booking from booking inventory */
                             /* removeIf check each booking object in the inventory, compares the booking ID with the booking ID being cancelled and removed the matching booking from the list */
@@ -775,97 +936,6 @@ public class CinemaDigitalArtifact {
                 else {
                     System.out.println("Your booking was never confirmed");
                 }
-            }
-        }
-    }
-
-    //helper method to delete a booking from bookings.csv
-    public static boolean deleteBookingFromFile(String bookingID) {
-        ArrayList<String> remainingBookings = new ArrayList<>(); /* empty array list to store bookings that should remain in the bookings.csv file */
-        File myBookings = new File("C:\\Users\\flora\\OneDrive - MMU\\Digital & Technology Solutions Degree Apprenticeship\\Lab\\6G4Z0044 - Introduction to Programming\\Digital Artifact - Assignment\\bookings.csv");
-        /* tells java which file to read to */
-
-        boolean bookingFound = false; /* to check if the booking we want to delete is in the file */
-
-        //read all bookings from the bookings.csv file
-        try (Scanner bookingsReader = new Scanner(myBookings)) { /* try-with resource */
-            //read through bookings.csv one line at a time
-            while (bookingsReader.hasNextLine()) {
-                String bookingDetails = bookingsReader.nextLine(); /* store next line in bookings.csv as a string */
-
-                //keep the header row when rewriting file
-                if (bookingDetails.startsWith("BookingID")) {
-                    remainingBookings.add(bookingDetails); /* add heading to arraylist */
-                }
-                //if line isn't heading then it is booking info
-                else {
-                    String currentID = bookingDetails.split(",")[0].trim(); /* split used to separate fields, first field index is booking ID, trim to remove any white space */
-
-                    //keep the booking if the Booking ID doesn't match
-                    if (!currentID.equals(bookingID)) {
-                        remainingBookings.add(bookingDetails); /* add to array list */
-                    }
-                    //if booking ID matches
-                    else {
-                        bookingFound = true; /* booking was found, don't add to array list */
-                    }
-                }
-            }
-        }
-        //catch errors
-        catch (IOException e) {
-            System.out.println("Error occurred. Unable to access bookings");
-            return false; /* booking couldn't be deleted */
-        }
-
-        // only rewrite to file if booking was found
-        if (bookingFound) {
-            try (FileWriter bookingsWriter = new FileWriter(myBookings)) { /* FileWriter overwrites to exsisting file, so true not needed */
-                //loop through all bookings we want to keep
-                for (String booking : remainingBookings) {
-                    bookingsWriter.write(booking + System.lineSeparator()); /* write remaining bookings in booking.csv, System.lineSeparator() adds a new line after each booking */
-                }
-
-                return true; /* booking was found and file was rewritten */
-            }
-            //catch errors
-            catch (IOException e) {
-                System.out.println("Error ocurred. Unable to update bookings");
-                return false; /* bookings.csv was not updated */
-            }
-        }
-        return false; /* booking ID was not found in bookings.csv */
-    }
-
-    //helper method to restore seats when a booking is cancelled
-    public static void restoreSeats(String selectedBooking) {
-        String[] bookingInfo = selectedBooking.split(","); /* split the booking info from bookings.csv into its fields */
-
-        //retrieve movie title, screening date and screening time
-        String movieTitle = bookingInfo[2];
-        String screeningDate = bookingInfo[4];
-        String screeningTime = bookingInfo[5];
-
-        //retrieve all seats that were booked
-        String[] cancelledSeats = bookingInfo[6].split("\\s*\\|\\s*"); /* allows spaces either side of '|' separator */
-
-        //for loop to find the screening that belongs to the booking
-        for (Screening screening : screeningInventory) {
-            if (screening.getMovie().getTitle().equalsIgnoreCase(movieTitle) && screening.getScreeningDate().equals(screeningDate) && screening.getScreeningTime().equals(screeningTime)) {
-                ArrayList<String> availableSeats = new ArrayList<>(Arrays.asList(screening.getAvailableSeats()));
-
-                //for loop to add the cancelled seats back into available seats
-                for (String seat : cancelledSeats) {
-                    //stop a seat from being added twice
-                    if(!availableSeats.contains(seat.trim())) {
-                        availableSeats.add(seat.trim());
-                    }
-                }
-
-                //update the screening with the restored seats
-                screening.setAvailableSeats(availableSeats.toArray(new String[0])); /* toArray converts the array list into an array as screening stores seats as a String[] */
-                /* String[0] teels java a string array is wanted */
-                break; /* exit loop once the correct screening has been found */
             }
         }
     }
