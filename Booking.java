@@ -12,9 +12,35 @@ public class Booking {
     private final String bookingID; /* unique booking ID for each booking */
     /* made it final so that it cannot be changed after initialisation, final means that the variable can only be assigned once */
 
+    //validate that a string is not empty or blank - implemented due to JUnit testing
+    public void validateText(String value, String fieldName) {
+        //check if the value is null or only contains whitespace
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " cannot be empty");
+        }
+    }
+
     //constructor
     public Booking(String customerName, int numberOfTickets, Screening screening, String[] seatNumbers) {
-        this.customerName = customerName;
+        //validate users name - implemented due to JUnit testing
+        validateText(customerName, "Customer name");
+
+        //validate number of tickets - implemented due to JUnit testing
+        if (numberOfTickets <= 0) {
+            throw new IllegalArgumentException("Number of tickets must be greater than zero");
+        }
+
+        //validate that Screening object has been given - implemented due to JUnit testing
+        if (screening == null) {
+            throw new IllegalArgumentException("Screening cannot be null");
+        }
+
+        //validate that a seat numbers array has been given - implemented due to JUnit testing
+        if (seatNumbers == null) {
+            throw new IllegalArgumentException("Seat numbers cannot be null");
+        }
+
+        this.customerName = customerName.trim(); /* added a trim to remove any spaces - implemented due to JUnit testing */
         this.numberOfTickets = numberOfTickets;
         this.screening = screening;
         this.seatNumbers = Arrays.copyOf(seatNumbers, seatNumbers.length); /* creates a copy of seat numbers array to prevent data modification */
@@ -43,7 +69,8 @@ public class Booking {
     //getters and setters
     //customer name
     public void setCustomerName(String customerName) {
-        this.customerName = customerName;
+        validateText(customerName, "Customer name");
+        this.customerName = customerName.trim(); /* added a trim to remove any spaces - implemented due to JUnit testing */
     }
     public String getCustomerName() {
         return this.customerName;
@@ -51,6 +78,11 @@ public class Booking {
 
     //number of tickets
     public void setNumberOfTickets(int numberOfTickets) {
+        //validate number of tickets - implemented due to JUnit testing
+        if (numberOfTickets <= 0) {
+            throw new IllegalArgumentException("Number of tickets must be greater than zero");
+        }
+
         this.numberOfTickets = numberOfTickets;
     }
     public int getNumberOfTickets() {
@@ -59,6 +91,11 @@ public class Booking {
 
     //screening
     public void setScreening(Screening screening) {
+        //validate that Screening object has been given - implemented due to JUnit testing
+        if (screening == null) {
+            throw new IllegalArgumentException("Screening cannot be null");
+        }
+
         this.screening = screening;
     }
     public Screening getScreening() {
@@ -68,6 +105,10 @@ public class Booking {
     //seat numbers
     //updates seat numbers using a copy of the original array
     public void setSeatNumbers(String[] seatNumbers) {
+        //validate that seat numbers have been given - implemented due to JUnit testing - added this line to the getter instead of the setter, JUnit testing helped me reveal this
+        if (seatNumbers == null) {
+            throw new IllegalArgumentException("Screening cannot be null");
+        }
         this.seatNumbers = Arrays.copyOf(seatNumbers, seatNumbers.length);
         /* .length to tell java how many elements the array contains */
     }
